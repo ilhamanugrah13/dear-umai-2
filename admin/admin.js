@@ -453,44 +453,52 @@
   function syncStoreToServer() {
     clearTimeout(syncTimer);
     syncTimer = setTimeout(() => {
+      const payload = { products, categories, testimonials, socials, payments, gallery };
+      if (window.DearUmaiDB) {
+        window.DearUmaiDB.saveStore(payload).catch(() => {
+          // Offline / static fallback: localStorage still persists locally
+        });
+        return;
+      }
       fetch("/api/store", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ products, categories, testimonials, socials, payments, gallery }),
-      }).catch(() => {
-        // Static server fallback: localStorage still persists locally
-      });
-    }, 80);
+        body: JSON.stringify(payload),
+      }).catch(() => {});
+    }, 100);
   }
 
   async function hydrateFromServer() {
     try {
-      const res = await fetch("/api/store", { cache: "no-store" });
-      if (!res.ok) return;
-      const json = await res.json();
-      if (json && json.ok && json.data) {
-        if (Array.isArray(json.data.categories) && json.data.categories.length > 0) {
-          categories = json.data.categories;
+      const data = window.DearUmaiDB
+        ? await window.DearUmaiDB.fetchStore()
+        : await fetch("/api/store", { cache: "no-store" })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((j) => (j && j.ok ? j.data : null));
+
+      if (data) {
+        if (Array.isArray(data.categories)) {
+          categories = data.categories;
           localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(categories));
         }
-        if (Array.isArray(json.data.products)) {
-          products = json.data.products;
+        if (Array.isArray(data.products)) {
+          products = data.products;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
         }
-        if (Array.isArray(json.data.testimonials)) {
-          testimonials = json.data.testimonials;
+        if (Array.isArray(data.testimonials)) {
+          testimonials = data.testimonials;
           localStorage.setItem(TESTIMONIALS_STORAGE_KEY, JSON.stringify(testimonials));
         }
-        if (Array.isArray(json.data.socials)) {
-          socials = json.data.socials;
+        if (Array.isArray(data.socials)) {
+          socials = data.socials;
           localStorage.setItem(SOCIALS_STORAGE_KEY, JSON.stringify(socials));
         }
-        if (Array.isArray(json.data.payments)) {
-          payments = json.data.payments;
+        if (Array.isArray(data.payments)) {
+          payments = data.payments;
           localStorage.setItem(PAYMENTS_STORAGE_KEY, JSON.stringify(payments));
         }
-        if (Array.isArray(json.data.gallery)) {
-          gallery = json.data.gallery;
+        if (Array.isArray(data.gallery)) {
+          gallery = data.gallery;
           localStorage.setItem(GALLERY_STORAGE_KEY, JSON.stringify(gallery));
         }
         pruneUnusedCategories();
@@ -503,11 +511,11 @@
           renderGalleryGrid();
         }
       } else {
-        // First time on server: push initial seeded data to data/store.json
+        // First time on Supabase / server: push initial seeded data
         syncStoreToServer();
       }
     } catch {
-      // Running without server.py — localStorage mode works fine
+      // Static fallback: localStorage mode works fine
     }
   }
 
@@ -1076,44 +1084,31 @@
     });
   }
 
-  // Direct Image Upload to assets/products/ via server.py
+  // Direct Image Upload via Supabase Storage (or local server.py fallback)
   if (fieldImageFile) {
     fieldImageFile.addEventListener("change", async () => {
       const file = fieldImageFile.files && fieldImageFile.files[0];
       if (!file) return;
 
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const dataUrl = reader.result;
-        imagePreviewImg.src = dataUrl;
-        imagePreviewText.textContent = `Mengupload ${file.name}...`;
-        imagePreviewWrap.classList.remove("is-hidden");
+      const previewUrl = URL.createObjectURL(file);
+      imagePreviewImg.src = previewUrl;
+      imagePreviewText.textContent = `Mengupload ${file.name}...`;
+      imagePreviewText.style.color = "";
+      imagePreviewWrap.classList.remove("is-hidden");
 
-        try {
-          const res = await fetch("/api/upload", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              filename: file.name,
-              dataUrl,
-            }),
-          });
-          const json = await res.json();
-          if (!res.ok || !json.ok) {
-            throw new Error(json.error || "Gagal upload gambar");
-          }
-          fieldImage.value = json.path;
-          imagePreviewText.textContent = `✓ Terupload (${json.filename})`;
-          showToast(`✓ Foto "${json.filename}" berhasil diupload!`);
-        } catch (err) {
-          imagePreviewText.textContent =
-            "Gagal upload ke server. Pastikan menjalankan ./start-preview.sh.";
-          showToast("⚠ Upload butuh ./start-preview.sh");
-        } finally {
-          fieldImageFile.value = "";
-        }
-      };
-      reader.readAsDataURL(file);
+      try {
+        const result = await window.DearUmaiDB.uploadImage(file);
+        fieldImage.value = result.path;
+        imagePreviewText.textContent = `✓ Terupload (${result.filename})`;
+        showToast(`✓ Foto "${result.filename}" berhasil diupload!`);
+      } catch (err) {
+        imagePreviewText.textContent =
+          "Gagal upload. Isi konfigurasi Supabase di supabase-client.js atau jalankan ./start-preview.sh.";
+        imagePreviewText.style.color = "#dc2626";
+        showToast("⚠ Gagal upload foto");
+      } finally {
+        fieldImageFile.value = "";
+      }
     });
   }
 
@@ -1441,24 +1436,14 @@
   // OTHERS MANAGEMENT: SOSMED & PEMBAYARAN
   // =========================================================================
   async function uploadFileToServer(file, onStart, onDone, onError) {
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const dataUrl = reader.result;
-      if (onStart) onStart(dataUrl);
-      try {
-        const res = await fetch("/api/upload", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ filename: file.name, dataUrl }),
-        });
-        const json = await res.json();
-        if (!res.ok || !json.ok) throw new Error(json.error || "Gagal upload");
-        if (onDone) onDone(json);
-      } catch (err) {
-        if (onError) onError(err);
-      }
-    };
-    reader.readAsDataURL(file);
+    const previewUrl = URL.createObjectURL(file);
+    if (onStart) onStart(previewUrl);
+    try {
+      const result = await window.DearUmaiDB.uploadImage(file);
+      if (onDone) onDone(result);
+    } catch (err) {
+      if (onError) onError(err);
+    }
   }
 
   // --- SOSMED ---

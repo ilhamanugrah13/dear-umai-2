@@ -387,6 +387,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="../menu-data.js"></script>
+  <script src="../supabase-client.js"></script>
   <script>
     (() => {
       const CONFIG = window.DEAR_UMAI_CONFIG || {};
@@ -584,16 +585,21 @@
       renderPayments(localPayments);
       syncConfirmCta(localSocials);
 
-      // Pull live data from server.py so all devices see latest QRIS & Rekening
-      fetch("/api/store", { cache: "no-store" })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((json) => {
-          if (!json || !json.ok || !json.data) return;
-          if (Array.isArray(json.data.payments)) {
-            renderPayments(json.data.payments);
+      // Pull live data from Supabase (or server.py fallback) so all devices see latest QRIS & Rekening
+      const loadStorePromise = window.DearUmaiDB
+        ? window.DearUmaiDB.fetchStore()
+        : fetch("/api/store", { cache: "no-store" })
+            .then((res) => (res.ok ? res.json() : null))
+            .then((json) => (json && json.ok ? json.data : null));
+
+      loadStorePromise
+        .then((data) => {
+          if (!data) return;
+          if (Array.isArray(data.payments)) {
+            renderPayments(data.payments);
           }
-          if (Array.isArray(json.data.socials)) {
-            syncConfirmCta(json.data.socials);
+          if (Array.isArray(data.socials)) {
+            syncConfirmCta(data.socials);
           }
         })
         .catch(() => {});

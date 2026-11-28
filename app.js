@@ -1020,31 +1020,36 @@
 
   renderStorefrontGallery();
 
-  // Pull latest CMS products, categories, testimonials, socials & gallery from server.py so all devices stay in sync
-  fetch("/api/store", { cache: "no-store" })
-    .then((res) => (res.ok ? res.json() : null))
-    .then((json) => {
-      if (!json || !json.ok || !json.data) return;
-      if (Array.isArray(json.data.categories)) {
-        CUSTOM_CATEGORIES = json.data.categories;
+  // Pull latest CMS products, categories, testimonials, socials & gallery from Supabase (or server.py fallback)
+  const storefrontFetch = window.DearUmaiDB
+    ? window.DearUmaiDB.fetchStore()
+    : fetch("/api/store", { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => (json && json.ok ? json.data : null));
+
+  storefrontFetch
+    .then((data) => {
+      if (!data) return;
+      if (Array.isArray(data.categories)) {
+        CUSTOM_CATEGORIES = data.categories;
         applyCategoryThemes(CUSTOM_CATEGORIES);
       }
-      if (Array.isArray(json.data.products)) {
-        MENU = json.data.products;
+      if (Array.isArray(data.products)) {
+        MENU = data.products;
       }
-      if (Array.isArray(json.data.testimonials)) {
-        TESTIMONIALS = json.data.testimonials;
+      if (Array.isArray(data.testimonials)) {
+        TESTIMONIALS = data.testimonials;
         state.activeTestimonial = 0;
         renderTestimonials();
       }
-      if (Array.isArray(json.data.socials)) {
-        SOCIALS_LIST = json.data.socials;
+      if (Array.isArray(data.socials)) {
+        SOCIALS_LIST = data.socials;
         renderStorefrontSocials(SOCIALS_LIST);
         syncDirectOrderLinks();
         syncInstagramHandle(SOCIALS_LIST);
       }
-      if (Array.isArray(json.data.gallery)) {
-        GALLERY_LIST = json.data.gallery;
+      if (Array.isArray(data.gallery)) {
+        GALLERY_LIST = data.gallery;
       }
       renderStorefrontGallery();
       renderStorefrontFilterTabs();

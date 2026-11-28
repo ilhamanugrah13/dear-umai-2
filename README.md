@@ -80,14 +80,28 @@ Tekan **`Ctrl + C`** di terminal untuk menghentikan server.
 
 Proyek ini dibangun dengan **HTML, CSS, dan Vanilla JavaScript (zero-build)** serta **Python 3 Standard Library** sehingga **tidak memerlukan proses build (`npm install` / `npm run build`)**.
 
-### Opsi 1 — Deploy dengan Fitur Penuh (CMS Upload & Sinkronisasi Antar Device)
-Jalankan `server.py` di VPS / server Linux / Railway / Render / Fly.io yang mendukung Python 3:
+### Opsi 1 — Deploy ke GitHub Pages + Supabase (Gratis, Tanpa Server Python!) *(Direkomendasikan)*
+Website ini sudah terintegrasi penuh dengan **Supabase** (Database JSON + Storage upload foto) sehingga bisa langsung di-host di **GitHub Pages** tanpa backend Python:
+
+1. **Buat Project Supabase** di [supabase.com](https://supabase.com/) (Free Tier gratis).
+2. Buka **SQL Editor** di dashboard Supabase, lalu salin & jalankan seluruh isi file [`supabase-setup.sql`](supabase-setup.sql).
+   - Script ini otomatis membuat tabel `dear_umai_store` (database JSON) dan bucket publik `dear-umai-media` (upload foto + auto-hapus foto tidak terpakai).
+3. Buka **Project Settings → API** di Supabase, salin **Project URL** dan **anon public key**.
+4. Buka file [`supabase-client.js`](supabase-client.js), lalu isi `url` dan `anonKey`:
+   ```js
+   window.DEAR_UMAI_SUPABASE_CONFIG = {
+     url: "https://PROJECT_ID_ANDA.supabase.co",
+     anonKey: "eyJhbGciOiJIUzI1NiIs...",
+     table: "dear_umai_store",
+     bucket: "dear-umai-media",
+   };
+   ```
+5. Commit & push ke GitHub, lalu aktifkan **Settings → Pages → Source: Deploy from a branch (`main` / `/root`)**.
+6. Selesai! Website utama (`/`), halaman `/bayar/`, dan CMS `/admin/` (termasuk upload foto & sinkronisasi real-time antar semua device) langsung aktif di GitHub Pages.
+
+### Opsi 2 — Preview / Host Lokal dengan Python (`server.py`)
+Jika `url` & `anonKey` di `supabase-client.js` masih kosong, proyek otomatis fallback ke `server.py` (menyimpan ke `data/store.json` & `assets/products/`):
 
 ```bash
-python3 server.py 8080
+./start-preview.sh
 ```
-Pastikan folder `data/` dan `assets/products/` memiliki izin tulis (*write permission*) agar penyimpanan JSON dan upload gambar berjalan lancar.
-
-### Opsi 2 — Deploy Static Site (Netlify / Vercel / GitHub Pages)
-Cukup upload atau hubungkan langsung folder `dear-umai` ke **Netlify**, **Vercel**, atau **GitHub Pages** tanpa perintah build (*Build command*: kosong, *Publish directory*: `.`).
-> **Catatan Static Mode:** Pada hosting statis tanpa `server.py`, seluruh halaman storefront, `/bayar`, dan `/admin` tetap berjalan normal menggunakan `localStorage` browser (untuk upload gambar ke disk dan sinkronisasi antar device, gunakan Opsi 1 dengan `server.py`).
