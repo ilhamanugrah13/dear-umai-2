@@ -1595,8 +1595,8 @@
           showToast("✓ Logo sosmed berhasil diupload!");
           fieldSocialLogoFile.value = "";
         },
-        () => {
-          socialLogoPreviewText.textContent = "Gagal upload. Pastikan menjalankan ./start-preview.sh.";
+        (err) => {
+          socialLogoPreviewText.textContent = `Gagal upload: ${err && err.message ? err.message : "Periksa koneksi Supabase"}`;
           fieldSocialLogoFile.value = "";
         }
       );
@@ -1810,8 +1810,8 @@
           showToast("✓ Logo pembayaran berhasil diupload!");
           fieldPaymentLogoFile.value = "";
         },
-        () => {
-          paymentLogoPreviewText.textContent = "Gagal upload. Pastikan menjalankan ./start-preview.sh.";
+        (err) => {
+          paymentLogoPreviewText.textContent = `Gagal upload: ${err && err.message ? err.message : "Periksa koneksi Supabase"}`;
           fieldPaymentLogoFile.value = "";
         }
       );
@@ -1838,8 +1838,8 @@
           showToast("✓ Gambar QRIS berhasil diupload!");
           fieldPaymentQrisFile.value = "";
         },
-        () => {
-          paymentQrisPreviewText.textContent = "Gagal upload. Pastikan menjalankan ./start-preview.sh.";
+        (err) => {
+          paymentQrisPreviewText.textContent = `Gagal upload: ${err && err.message ? err.message : "Periksa koneksi Supabase"}`;
           fieldPaymentQrisFile.value = "";
         }
       );
@@ -1965,8 +1965,8 @@
               showToast(`✓ ${uploadedCount} foto galeri berhasil diupload!`);
             }
           },
-          () => {
-            showToast("⚠ Gagal upload. Pastikan menjalankan ./start-preview.sh.");
+          (err) => {
+            showToast(`⚠ Gagal upload: ${err && err.message ? err.message : "Periksa Supabase"}`);
           }
         );
       });

@@ -13,8 +13,8 @@
  */
 
 window.DEAR_UMAI_SUPABASE_CONFIG = {
-  url: "", // Contoh: "https://abcdefghijklm.supabase.co"
-  anonKey: "", // Contoh: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  url: "https://poeatffljmfeqwdsbbae.supabase.co",
+  anonKey: "sb_publishable_1ftTde5auQZ7CBwWsb3m2g_a55mka32",
   table: "dear_umai_store",
   bucket: "dear-umai-media",
 };
@@ -22,8 +22,12 @@ window.DEAR_UMAI_SUPABASE_CONFIG = {
 window.DearUmaiDB = (() => {
   function getConfig() {
     const cfg = window.DEAR_UMAI_SUPABASE_CONFIG || {};
+    const cleanUrl = (cfg.url || "")
+      .trim()
+      .replace(/\/+(rest|storage)\/v1\/?$/i, "")
+      .replace(/\/+$/, "");
     return {
-      url: (cfg.url || "").trim().replace(/\/+$/, ""),
+      url: cleanUrl,
       anonKey: (cfg.anonKey || "").trim(),
       table: cfg.table || "dear_umai_store",
       bucket: cfg.bucket || "dear-umai-media",
@@ -37,11 +41,15 @@ window.DearUmaiDB = (() => {
 
   function authHeaders(extra = {}) {
     const { anonKey } = getConfig();
-    return {
+    const headers = {
       apikey: anonKey,
-      Authorization: `Bearer ${anonKey}`,
       ...extra,
     };
+    // Only attach Bearer header for JWT anon keys (eyJ...); new sb_publishable_ keys authenticate via apikey header
+    if (anonKey.startsWith("eyJ")) {
+      headers.Authorization = `Bearer ${anonKey}`;
+    }
+    return headers;
   }
 
   function sanitizeFilename(name) {
