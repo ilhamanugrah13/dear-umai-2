@@ -1,13 +1,9 @@
 /* ==========================================================================
    DEAR UMAI — Admin CMS Logic
-   Auth (dwinissa / ilhamdwi2205) + Full Product CRUD + Live Storefront Sync
+   Supabase Auth Accounts + Full CMS CRUD + Live Storefront Sync
    ========================================================================== */
 
 (() => {
-  const AUTH_USERS = {
-    dwinissa: "ilhamdwi2205",
-    ilham: "2205ilhamdwi",
-  };
   const AUTH_KEY = "dear_umai_cms_auth_v1";
   const AUTH_USER_KEY = "dear_umai_cms_user_v1";
   const STORAGE_KEY = "dear_umai_cms_products_v1";
@@ -104,6 +100,11 @@
   const loginScreen = document.getElementById("loginScreen");
   const adminShell = document.getElementById("adminShell");
   const loginForm = document.getElementById("loginForm");
+  const loginTitle = document.getElementById("loginTitle");
+  const loginSubtitle = document.getElementById("loginSubtitle");
+  const loginConfirmWrap = document.getElementById("loginConfirmWrap");
+  const loginPasswordConfirm = document.getElementById("loginPasswordConfirm");
+  const loginSubmitBtn = document.getElementById("loginSubmitBtn");
   const loginError = document.getElementById("loginError");
   const logoutBtn = document.getElementById("logoutBtn");
   const sidebarRole = document.getElementById("sidebarRole");
@@ -167,9 +168,22 @@
   const navProductsBtn = document.getElementById("navProductsBtn");
   const navTestimonialsBtn = document.getElementById("navTestimonialsBtn");
   const navOthersBtn = document.getElementById("navOthersBtn");
+  const navAccountsBtn = document.getElementById("navAccountsBtn");
   const productsView = document.getElementById("productsView");
   const testimonialsView = document.getElementById("testimonialsView");
   const othersView = document.getElementById("othersView");
+  const accountsView = document.getElementById("accountsView");
+  const accountCountText = document.getElementById("accountCountText");
+  const openAddAccountBtn = document.getElementById("openAddAccountBtn");
+  const accountsTableBody = document.getElementById("accountsTableBody");
+  const accountFormModal = document.getElementById("accountFormModal");
+  const accountFormTitle = document.getElementById("accountFormTitle");
+  const accountForm = document.getElementById("accountForm");
+  const editAccountUsername = document.getElementById("editAccountUsername");
+  const fieldAccountUser = document.getElementById("fieldAccountUser");
+  const fieldAccountPass = document.getElementById("fieldAccountPass");
+  const fieldAccountPassConfirm = document.getElementById("fieldAccountPassConfirm");
+  const accountFormError = document.getElementById("accountFormError");
   const testimonialCountText = document.getElementById("testimonialCountText");
   const openAddTestimonialBtn = document.getElementById("openAddTestimonialBtn");
   const testimonialsTableBody = document.getElementById("testimonialsTableBody");
@@ -252,6 +266,9 @@
   let socials = [];
   let payments = [];
   let gallery = [];
+  let admins = [];
+  let adminsLoaded = false;
+  let isFirstTimeSetup = false;
   categories = loadCategories();
   products = loadProducts();
   testimonials = loadTestimonials();
@@ -664,10 +681,43 @@
   }
 
   // =========================================================================
-  // AUTHENTICATION
+  // AUTHENTICATION (Supabase `dear_umai_admins` with SHA-256 hash)
   // =========================================================================
   function isAuthenticated() {
     return sessionStorage.getItem(AUTH_KEY) === "1";
+  }
+
+  function updateLoginModeUI() {
+    if (!loginTitle) return;
+    if (isFirstTimeSetup) {
+      loginTitle.textContent = "Buat Akun Admin Pertama";
+      loginSubtitle.textContent =
+        "Belum ada akun admin di database. Buat akun pertama Anda — password disimpan aman dalam bentuk hash.";
+      loginConfirmWrap.classList.remove("is-hidden");
+      loginSubmitBtn.textContent = "BUAT AKUN & MASUK →";
+    } else {
+      loginTitle.textContent = "Admin CMS Login";
+      loginSubtitle.textContent =
+        "Masuk untuk mengelola daftar produk, harga, varian, dan stok Dear Umai.";
+      loginConfirmWrap.classList.add("is-hidden");
+      loginSubmitBtn.textContent = "MASUK KE CMS →";
+    }
+  }
+
+  async function refreshAdmins() {
+    try {
+      admins = await window.DearUmaiDB.fetchAdmins();
+      adminsLoaded = true;
+      isFirstTimeSetup = admins.length === 0;
+      updateLoginModeUI();
+      if (isAuthenticated()) {
+        renderAccountsTable();
+      }
+    } catch (err) {
+      adminsLoaded = false;
+      loginError.textContent =
+        "Gagal memuat daftar akun admin dari Supabase. Pastikan script SQL dear_umai_admins sudah dijalankan.";
+    }
   }
 
   function renderAuthState() {
@@ -681,26 +731,75 @@
       renderTestimonialsTable();
       renderSocialsTable();
       renderPaymentsTable();
+      renderAccountsTable();
     } else {
       adminShell.classList.add("is-hidden");
       loginScreen.classList.remove("is-hidden");
+      updateLoginModeUI();
     }
   }
 
-  loginForm.addEventListener("submit", (e) => {
+  loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const id = document.getElementById("loginId").value.trim();
+    loginError.textContent = "";
+    const id = document.getElementById("loginId").value.trim().toLowerCase();
     const pass = document.getElementById("loginPassword").value;
 
-    if (Object.prototype.hasOwnProperty.call(AUTH_USERS, id) && AUTH_USERS[id] === pass) {
-      sessionStorage.setItem(AUTH_KEY, "1");
-      sessionStorage.setItem(AUTH_USER_KEY, id);
-      loginError.textContent = "";
-      loginForm.reset();
-      renderAuthState();
-      showToast(`✓ Selamat datang, ${id}!`);
-    } else {
-      loginError.textContent = "User ID atau Password salah. Silakan coba lagi.";
+    if (!id || !pass) {
+      loginError.textContent = "User ID dan Password wajib diisi.";
+      return;
+    }
+
+    if (!adminsLoaded) {
+      await refreshAdmins();
+      if (!adminsLoaded) return;
+    }
+
+    // First-time setup mode when dear_umai_admins has 0 accounts
+    if (isFirstTimeSetup) {
+      const confirmPass = loginPasswordConfirm ? loginPasswordConfirm.value : "";
+      if (pass.length < 6) {
+        loginError.textContent = "Password minimal 6 karakter.";
+        return;
+      }
+      if (pass !== confirmPass) {
+        loginError.textContent = "Konfirmasi password tidak cocok.";
+        return;
+      }
+      try {
+        loginSubmitBtn.disabled = true;
+        admins = await window.DearUmaiDB.upsertAdmin(id, pass);
+        isFirstTimeSetup = false;
+        sessionStorage.setItem(AUTH_KEY, "1");
+        sessionStorage.setItem(AUTH_USER_KEY, id);
+        loginForm.reset();
+        renderAuthState();
+        showToast(`✓ Akun admin "${id}" berhasil dibuat!`);
+      } catch (err) {
+        loginError.textContent = `Gagal membuat akun: ${err && err.message ? err.message : "Periksa Supabase"}`;
+      } finally {
+        loginSubmitBtn.disabled = false;
+      }
+      return;
+    }
+
+    // Standard login mode
+    try {
+      loginSubmitBtn.disabled = true;
+      const hash = await window.DearUmaiDB.hashPassword(id, pass);
+      const matched = admins.find((a) => a.username === id && a.password_hash === hash);
+      if (matched) {
+        sessionStorage.setItem(AUTH_KEY, "1");
+        sessionStorage.setItem(AUTH_USER_KEY, id);
+        loginError.textContent = "";
+        loginForm.reset();
+        renderAuthState();
+        showToast(`✓ Selamat datang, ${id}!`);
+      } else {
+        loginError.textContent = "User ID atau Password salah. Silakan coba lagi.";
+      }
+    } finally {
+      loginSubmitBtn.disabled = false;
     }
   });
 
@@ -811,6 +910,7 @@
     if (testimonialFormModal) testimonialFormModal.classList.remove("is-open");
     if (socialFormModal) socialFormModal.classList.remove("is-open");
     if (paymentFormModal) paymentFormModal.classList.remove("is-open");
+    if (accountFormModal) accountFormModal.classList.remove("is-open");
     pruneUnusedCategories();
     renderAdminFilterTabs();
   }
@@ -1316,14 +1416,19 @@
     productsView.classList.toggle("is-hidden", view !== "products");
     testimonialsView.classList.toggle("is-hidden", view !== "testimonials");
     if (othersView) othersView.classList.toggle("is-hidden", view !== "others");
+    if (accountsView) accountsView.classList.toggle("is-hidden", view !== "accounts");
     navProductsBtn.classList.toggle("is-active", view === "products");
     navTestimonialsBtn.classList.toggle("is-active", view === "testimonials");
     if (navOthersBtn) navOthersBtn.classList.toggle("is-active", view === "others");
+    if (navAccountsBtn) navAccountsBtn.classList.toggle("is-active", view === "accounts");
     if (view === "testimonials") renderTestimonialsTable();
     if (view === "others") {
       renderSocialsTable();
       renderPaymentsTable();
       renderGalleryGrid();
+    }
+    if (view === "accounts") {
+      refreshAdmins();
     }
   }
 
@@ -1430,6 +1535,7 @@
   if (navProductsBtn) navProductsBtn.addEventListener("click", () => switchAdminView("products"));
   if (navTestimonialsBtn) navTestimonialsBtn.addEventListener("click", () => switchAdminView("testimonials"));
   if (navOthersBtn) navOthersBtn.addEventListener("click", () => switchAdminView("others"));
+  if (navAccountsBtn) navAccountsBtn.addEventListener("click", () => switchAdminView("accounts"));
   if (openAddTestimonialBtn) openAddTestimonialBtn.addEventListener("click", openAddTestimonialModal);
 
   // =========================================================================
@@ -2274,6 +2380,21 @@
       showToast(`✓ Pembayaran "${target ? target.name : ""}" dihapus.`);
       return;
     }
+    if (pendingDeleteType === "account") {
+      const targetUser = pendingDeleteId;
+      pendingDeleteId = null;
+      window.DearUmaiDB.deleteAdmin(targetUser)
+        .then((list) => {
+          admins = list;
+          closeAllModals();
+          renderAccountsTable();
+          showToast(`✓ Akun "${targetUser}" dihapus.`);
+        })
+        .catch(() => {
+          showToast("⚠ Gagal menghapus akun admin.");
+        });
+      return;
+    }
 
     const target = products.find((p) => p.id === pendingDeleteId);
     saveProducts(products.filter((p) => p.id !== pendingDeleteId));
@@ -2304,7 +2425,148 @@
     if (e.key === "Escape") closeAllModals();
   });
 
+  // =========================================================================
+  // MANAJEMEN AKUN ADMIN (CRUD KE SUPABASE `dear_umai_admins`)
+  // =========================================================================
+  function renderAccountsTable() {
+    if (!accountsTableBody) return;
+    const currentUser = (sessionStorage.getItem(AUTH_USER_KEY) || "").toLowerCase();
+    if (accountCountText) {
+      accountCountText.textContent = `Total ${admins.length} akun admin terdaftar (password tersimpan sebagai hash SHA-256 di Supabase)`;
+    }
+
+    if (admins.length === 0) {
+      accountsTableBody.innerHTML = `
+        <tr><td colspan="4" style="text-align:center;padding:30px;color:#5b6078;">
+          Belum ada akun admin terdaftar.
+        </td></tr>
+      `;
+      return;
+    }
+
+    accountsTableBody.innerHTML = admins
+      .map((acc, idx) => {
+        const isMe = acc.username === currentUser;
+        const canDelete = !isMe && admins.length > 1;
+        return `
+        <tr>
+          <td><strong>${idx + 1}</strong></td>
+          <td><strong>${acc.username}</strong></td>
+          <td>
+            ${
+              isMe
+                ? '<span class="type-chip type-chip--transfer">Sedang Login</span>'
+                : '<span style="color:#5b6078;font-weight:600;">Aktif</span>'
+            }
+          </td>
+          <td>
+            <div class="table-actions">
+              <button type="button" class="icon-btn icon-btn--edit" data-account-action="edit" data-username="${acc.username}" title="Ganti Password" aria-label="Ganti password ${acc.username}">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </button>
+              ${
+                canDelete
+                  ? `<button type="button" class="icon-btn icon-btn--delete" data-account-action="delete" data-username="${acc.username}" title="Hapus Akun" aria-label="Hapus akun ${acc.username}">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                    </button>`
+                  : ""
+              }
+            </div>
+          </td>
+        </tr>
+      `;
+      })
+      .join("");
+  }
+
+  function openAddAccountModal() {
+    accountForm.reset();
+    accountFormError.textContent = "";
+    accountForm.querySelectorAll(".is-invalid").forEach((el) => el.classList.remove("is-invalid"));
+    editAccountUsername.value = "";
+    fieldAccountUser.disabled = false;
+    accountFormTitle.textContent = "Tambah Akun Admin";
+    openModal(accountFormModal);
+    setTimeout(() => fieldAccountUser.focus(), 100);
+  }
+
+  function openEditAccountModal(username) {
+    accountForm.reset();
+    accountFormError.textContent = "";
+    accountForm.querySelectorAll(".is-invalid").forEach((el) => el.classList.remove("is-invalid"));
+    editAccountUsername.value = username;
+    fieldAccountUser.value = username;
+    fieldAccountUser.disabled = true;
+    accountFormTitle.textContent = `Ganti Password (${username})`;
+    openModal(accountFormModal);
+    setTimeout(() => fieldAccountPass.focus(), 100);
+  }
+
+  function openDeleteAccountModal(username) {
+    pendingDeleteType = "account";
+    pendingDeleteId = username;
+    if (deleteModalTitle) deleteModalTitle.textContent = "Hapus Akun Admin";
+    if (deleteModalQuestion) deleteModalQuestion.textContent = "Apakah Anda yakin ingin menghapus akun admin ini?";
+    deleteTargetName.textContent = `"${username}"`;
+    openModal(deleteModal);
+  }
+
+  if (openAddAccountBtn) openAddAccountBtn.addEventListener("click", openAddAccountModal);
+
+  if (accountsTableBody) {
+    accountsTableBody.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-account-action]");
+      if (!btn) return;
+      if (btn.dataset.accountAction === "edit") openEditAccountModal(btn.dataset.username);
+      if (btn.dataset.accountAction === "delete") openDeleteAccountModal(btn.dataset.username);
+    });
+  }
+
+  if (accountForm) {
+    accountForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      accountFormError.textContent = "";
+      accountForm.querySelectorAll(".is-invalid").forEach((el) => el.classList.remove("is-invalid"));
+
+      const isEdit = Boolean(editAccountUsername.value);
+      const username = (isEdit ? editAccountUsername.value : fieldAccountUser.value).trim().toLowerCase();
+      const pass = fieldAccountPass.value;
+      const confirmPass = fieldAccountPassConfirm.value;
+
+      if (!username || !/^[a-z0-9._-]{3,32}$/.test(username)) {
+        fieldAccountUser.classList.add("is-invalid");
+        accountFormError.textContent = "User ID minimal 3 karakter (huruf kecil, angka, titik, atau strip).";
+        return;
+      }
+      if (!isEdit && admins.some((a) => a.username === username)) {
+        fieldAccountUser.classList.add("is-invalid");
+        accountFormError.textContent = `User ID "${username}" sudah terdaftar.`;
+        return;
+      }
+      if (pass.length < 6) {
+        fieldAccountPass.classList.add("is-invalid");
+        accountFormError.textContent = "Password minimal 6 karakter.";
+        return;
+      }
+      if (pass !== confirmPass) {
+        fieldAccountPassConfirm.classList.add("is-invalid");
+        accountFormError.textContent = "Konfirmasi password tidak cocok.";
+        return;
+      }
+
+      try {
+        admins = await window.DearUmaiDB.upsertAdmin(username, pass);
+        closeAllModals();
+        renderAccountsTable();
+        showToast(isEdit ? `✓ Password "${username}" diperbarui!` : `✓ Akun "${username}" berhasil ditambahkan!`);
+      } catch (err) {
+        accountFormError.textContent = `Gagal menyimpan akun: ${err && err.message ? err.message : "Periksa Supabase"}`;
+      }
+    });
+  }
+
   // Init
   renderAuthState();
+  refreshAdmins();
   hydrateFromServer();
 })();

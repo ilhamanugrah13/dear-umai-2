@@ -13,8 +13,8 @@
   <main class="login-screen" id="loginScreen">
     <div class="login-card">
       <div class="login-brand">DEAR UMAI</div>
-      <h1 class="login-title">Admin CMS Login</h1>
-      <p class="login-subtitle">Masuk untuk mengelola daftar produk, harga, varian, dan stok Dear Umai.</p>
+      <h1 class="login-title" id="loginTitle">Admin CMS Login</h1>
+      <p class="login-subtitle" id="loginSubtitle">Masuk untuk mengelola daftar produk, harga, varian, dan stok Dear Umai.</p>
 
       <form id="loginForm" class="login-form" autocomplete="off">
         <div class="field">
@@ -25,8 +25,12 @@
           <label for="loginPassword">Password</label>
           <input type="password" id="loginPassword" class="input" placeholder="Masukkan Password" required />
         </div>
+        <div class="field is-hidden" id="loginConfirmWrap">
+          <label for="loginPasswordConfirm">Konfirmasi Password</label>
+          <input type="password" id="loginPasswordConfirm" class="input" placeholder="Ulangi Password" />
+        </div>
         <p class="form-error" id="loginError" role="alert"></p>
-        <button type="submit" class="btn btn--primary btn--full">MASUK KE CMS →</button>
+        <button type="submit" class="btn btn--primary btn--full" id="loginSubmitBtn">MASUK KE CMS →</button>
       </form>
 
       <a href="../" class="login-back">← Kembali ke Website Dear Umai</a>
@@ -64,6 +68,15 @@
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
           </svg>
           <span>Manajemen Lainnya</span>
+        </button>
+        <button type="button" class="sidebar__link" id="navAccountsBtn" data-view="accounts">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          <span>Manajemen Akun</span>
         </button>
       </nav>
 
@@ -221,6 +234,36 @@
             </p>
           </section>
         </div>
+      </div>
+      <!-- VIEW 4: MANAJEMEN AKUN ADMIN -->
+      <div id="accountsView" class="is-hidden">
+        <header class="topbar">
+          <div>
+            <h1 class="topbar__title">Manajemen Akun</h1>
+            <p class="topbar__subtitle" id="accountCountText">Kelola akun admin CMS (tersimpan aman dengan hash SHA-256 di Supabase).</p>
+          </div>
+          <div class="topbar__actions">
+            <button type="button" class="btn btn--primary" id="openAddAccountBtn">+ Tambah Akun</button>
+          </div>
+        </header>
+
+        <section class="table-card">
+          <div class="table-wrap">
+            <table class="cms-table">
+              <thead>
+                <tr>
+                  <th style="width: 56px;">No</th>
+                  <th>User ID</th>
+                  <th style="width: 180px;">Status</th>
+                  <th style="width: 140px; text-align: right;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="accountsTableBody">
+                <!-- Rendered dynamically by admin.js -->
+              </tbody>
+            </table>
+          </div>
+        </section>
       </div>
     </main>
   </div>
@@ -640,6 +683,44 @@
       <div class="modal__footer">
         <button type="button" class="btn btn--subtle" data-close-modal>Batal</button>
         <button type="submit" class="btn btn--primary">Simpan Pembayaran</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- =========================================================
+       MODAL 7: TAMBAH / GANTI PASSWORD AKUN ADMIN
+       ========================================================= -->
+  <div class="modal modal--sm" id="accountFormModal" role="dialog" aria-modal="true" aria-labelledby="accountFormTitle">
+    <div class="modal__header">
+      <h2 class="modal__title" id="accountFormTitle">Tambah Akun Admin</h2>
+      <button type="button" class="modal__close" data-close-modal aria-label="Tutup modal">✕</button>
+    </div>
+
+    <form id="accountForm" class="modal__form" novalidate autocomplete="off">
+      <div class="modal__body">
+        <input type="hidden" id="editAccountUsername" />
+
+        <div class="field">
+          <label for="fieldAccountUser">User ID <span class="req">*</span></label>
+          <input type="text" id="fieldAccountUser" class="input" placeholder="Contoh: dwinissa atau ilham" required />
+        </div>
+
+        <div class="field">
+          <label for="fieldAccountPass">Password <span class="req">*</span></label>
+          <input type="password" id="fieldAccountPass" class="input" placeholder="Minimal 6 karakter" required />
+        </div>
+
+        <div class="field">
+          <label for="fieldAccountPassConfirm">Konfirmasi Password <span class="req">*</span></label>
+          <input type="password" id="fieldAccountPassConfirm" class="input" placeholder="Ulangi password" required />
+        </div>
+
+        <p class="form-error" id="accountFormError" role="alert"></p>
+      </div>
+
+      <div class="modal__footer">
+        <button type="button" class="btn btn--subtle" data-close-modal>Batal</button>
+        <button type="submit" class="btn btn--primary" id="saveAccountBtn">Simpan Akun</button>
       </div>
     </form>
   </div>

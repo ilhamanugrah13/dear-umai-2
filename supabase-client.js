@@ -16,6 +16,7 @@ window.DEAR_UMAI_SUPABASE_CONFIG = {
   url: "https://poeatffljmfeqwdsbbae.supabase.co",
   anonKey: "sb_publishable_1ftTde5auQZ7CBwWsb3m2g_a55mka32",
   table: "dear_umai_store",
+  adminsTable: "dear_umai_admins",
   bucket: "dear-umai-media",
 };
 
@@ -30,6 +31,7 @@ window.DearUmaiDB = (() => {
       url: cleanUrl,
       anonKey: (cfg.anonKey || "").trim(),
       table: cfg.table || "dear_umai_store",
+      adminsTable: cfg.adminsTable || "dear_umai_admins",
       bucket: cfg.bucket || "dear-umai-media",
     };
   }
@@ -229,10 +231,116 @@ window.DearUmaiDB = (() => {
     return { ok: true, filename: json.filename, path: json.path, provider: "local" };
   }
 
+  // =========================================================================
+  // ADMIN ACCOUNTS (stored in Supabase `dear_umai_admins` with SHA-256 hash)
+  // =========================================================================
+  const LOCAL_ADMINS_KEY = "dear_umai_cms_admins_v1";
+
+  async function hashPassword(username, password) {
+    const raw = `dear-umai::${String(username).toLowerCase()}::${String(password)}`;
+    if (window.crypto && window.crypto.subtle) {
+      const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+      return Array.from(new Uint8Array(buf))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+    // Lightweight fallback hash for non-HTTPS LAN IPs
+    let h1 = 0xdeadbeef ^ raw.length;
+    let h2 = 0x41c6ce57 ^ raw.length;
+    for (let i = 0; i < raw.length; i++) {
+      const ch = raw.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+  }
+
+  function readLocalAdmins() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(LOCAL_ADMINS_KEY) || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function writeLocalAdmins(list) {
+    try {
+      localStorage.setItem(LOCAL_ADMINS_KEY, JSON.stringify(list));
+    } catch {}
+  }
+
+  async function fetchAdmins() {
+    if (isSupabaseEnabled()) {
+      const { url, adminsTable } = getConfig();
+      const res = await fetch(`${url}/rest/v1/${adminsTable}?select=username,password_hash,created_at&order=created_at.asc`, {
+        headers: authHeaders({ Accept: "application/json" }),
+        cache: "no-store",
+      });
+      if (!res.ok) throw new Error(`Supabase fetchAdmins HTTP ${res.status}`);
+      const rows = await res.json();
+      const list = Array.isArray(rows) ? rows : [];
+      writeLocalAdmins(list);
+      return list;
+    }
+    return readLocalAdmins();
+  }
+
+  async function upsertAdmin(username, plainPassword) {
+    const cleanUser = String(username || "").trim().toLowerCase();
+    const password_hash = await hashPassword(cleanUser, plainPassword);
+    const record = { username: cleanUser, password_hash };
+
+    if (isSupabaseEnabled()) {
+      const { url, adminsTable } = getConfig();
+      const res = await fetch(`${url}/rest/v1/${adminsTable}`, {
+        method: "POST",
+        headers: authHeaders({
+          "Content-Type": "application/json",
+          Prefer: "resolution=merge-duplicates",
+        }),
+        body: JSON.stringify(record),
+      });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => "");
+        throw new Error(`Supabase upsertAdmin HTTP ${res.status}: ${errText}`);
+      }
+      return fetchAdmins();
+    }
+
+    const current = readLocalAdmins().filter((a) => a.username !== cleanUser);
+    const next = [...current, { ...record, created_at: new Date().toISOString() }];
+    writeLocalAdmins(next);
+    return next;
+  }
+
+  async function deleteAdmin(username) {
+    const cleanUser = String(username || "").trim().toLowerCase();
+    if (isSupabaseEnabled()) {
+      const { url, adminsTable } = getConfig();
+      const res = await fetch(`${url}/rest/v1/${adminsTable}?username=eq.${encodeURIComponent(cleanUser)}`, {
+        method: "DELETE",
+        headers: authHeaders(),
+      });
+      if (!res.ok) throw new Error(`Supabase deleteAdmin HTTP ${res.status}`);
+      return fetchAdmins();
+    }
+
+    const next = readLocalAdmins().filter((a) => a.username !== cleanUser);
+    writeLocalAdmins(next);
+    return next;
+  }
+
   return {
     isSupabaseEnabled,
     fetchStore,
     saveStore,
     uploadImage,
+    hashPassword,
+    fetchAdmins,
+    upsertAdmin,
+    deleteAdmin,
   };
 })();
