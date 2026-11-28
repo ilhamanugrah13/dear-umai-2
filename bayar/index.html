@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Info Pembayaran — Dear Umai</title>
+  <style>
+    :root {
+      --cream: #fff6eb;
+      --white: #ffffff;
+      --cocoa: #6d3d32;
+      --cocoa-dark: #3f2019;
+      --magenta: #e01ba8;
+      --magenta-dark: #7a0c5c;
+      --mint: #c2e5e2;
+      --yellow: #fdcd00;
+      --butter: #ffebc1;
+      --navy: #181b48;
+      --font-display: 'Fredoka', 'Arial Rounded MT Bold', ui-rounded, 'SF Pro Rounded', sans-serif;
+      --font-accent: 'Barlow Condensed', 'DIN Condensed', 'Arial Narrow', sans-serif;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--cream);
+      color: var(--navy);
+      min-height: 100vh;
+      line-height: 1.55;
+      padding: 20px 18px 64px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .page-wrap {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 18px;
+      border-radius: 14px;
+      background-color: var(--mint);
+      color: var(--cocoa);
+      border: 2.5px solid var(--cocoa-dark);
+      box-shadow: 4px 4px 0 0 var(--cocoa-dark);
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 12px;
+      background-color: var(--cocoa);
+      color: var(--cream);
+      border: 2px solid var(--cocoa-dark);
+      box-shadow: 3px 3px 0 0 var(--cocoa-dark);
+      font-family: var(--font-accent);
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .hero__title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 3.1rem);
+      color: var(--cocoa);
+      text-shadow: 4px 4px 0 #f4b2d8;
+      line-height: 1.08;
+      margin-bottom: 10px;
+    }
+
+    .hero__subtitle {
+      font-size: 0.98rem;
+      color: #4b5563;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .section-block {
+      margin-bottom: 32px;
+    }
+
+    .section-heading {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-accent);
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cocoa);
+      margin-bottom: 14px;
+    }
+
+    .qris-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .pay-card {
+      background-color: var(--white);
+      border: 3px solid var(--cocoa-dark);
+      border-radius: 24px;
+      box-shadow: 7px 7px 0 0 var(--cocoa-dark);
+      padding: 22px;
+    }
+
+    .qris-card {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .qris-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .qris-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 2px solid var(--cocoa-dark);
+    }
+
+    .pay-name {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      color: var(--cocoa);
+    }
+
+    .qris-img-wrap {
+      width: 100%;
+      max-width: 300px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2.5px solid var(--cocoa-dark);
+      background-color: var(--butter);
+      cursor: zoom-in;
+    }
+
+    .qris-img-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .transfer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .transfer-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background-color: var(--white);
+      border: 3px solid var(--cocoa-dark);
+      border-radius: 22px;
+      box-shadow: 6px 6px 0 0 var(--cocoa-dark);
+      padding: 18px 22px;
+    }
+
+    .transfer-bank {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background-color: var(--mint);
+      color: var(--cocoa);
+      border: 2px solid var(--cocoa-dark);
+      font-family: var(--font-accent);
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .transfer-number {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      color: var(--navy);
+      letter-spacing: 0.03em;
+      line-height: 1.15;
+    }
+
+    .transfer-holder {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #5b6078;
+      margin-top: 2px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 14px;
+      border: 2.5px solid var(--cocoa-dark);
+      font-family: var(--font-accent);
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 0 var(--cocoa-dark);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .btn:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 0 var(--cocoa-dark);
+    }
+
+    .btn--yellow {
+      background-color: var(--yellow);
+      color: var(--navy);
+    }
+
+    .btn--mint {
+      background-color: var(--mint);
+      color: var(--cocoa);
+    }
+
+    .btn--primary {
+      background-color: var(--magenta);
+      color: var(--cream);
+      border-color: var(--magenta-dark);
+      box-shadow: 5px 5px 0 0 var(--magenta-dark);
+      padding: 14px 26px;
+      font-size: 1.1rem;
+    }
+
+    .btn--primary:hover {
+      box-shadow: 2px 2px 0 0 var(--magenta-dark);
+    }
+
+    .cta-box {
+      text-align: center;
+      margin-top: 36px;
+      padding: 26px 20px;
+      background-color: var(--butter);
+      border: 3px solid var(--cocoa-dark);
+      border-radius: 26px;
+      box-shadow: 7px 7px 0 0 var(--cocoa-dark);
+    }
+
+    .cta-box p {
+      font-size: 0.95rem;
+      color: var(--cocoa-dark);
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background-color: var(--white);
+      border: 3px dashed var(--cocoa);
+      border-radius: 24px;
+      color: #5b6078;
+    }
+
+    /* Lightbox for QRIS zoom */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 27, 72, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .lightbox.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .lightbox img {
+      max-width: min(460px, 94vw);
+      max-height: 85vh;
+      border-radius: 20px;
+      border: 4px solid var(--cream);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background-color: var(--navy);
+      color: var(--cream);
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: 2.5px solid var(--yellow);
+      font-family: var(--font-accent);
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      z-index: 120;
+      opacity: 0;
+      transition: all 0.25s ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <nav class="top-nav">
+      <a href="../" class="brand-pill">DEAR UMAI</a>
+      <a href="../" class="back-pill" id="backHomeLink">← Kembali ke Menu</a>
+    </nav>
+
+    <header class="hero">
+      <h1 class="hero__title">Info Pembayaran</h1>
+      <p class="hero__subtitle">
+        Silakan lakukan pembayaran melalui QRIS atau Transfer Bank di bawah ini, lalu kirimkan bukti pembayaran ya!
+      </p>
+    </header>
+
+    <div id="paymentContent">
+      <div class="empty-state">Memuat metode pembayaran...</div>
+    </div>
+
+    <div class="cta-box">
+      <p>Sudah transfer atau scan QRIS? Kirim bukti pembayarannya biar pesananmu langsung diproses!</p>
+      <a href="#" target="_blank" rel="noopener" class="btn btn--primary" id="confirmPaymentLink">
+        KIRIM BUKTI VIA WHATSAPP →
+      </a>
+    </div>
+  </div>
+
+  <div class="lightbox" id="qrisLightbox" role="dialog" aria-label="Perbesar QRIS">
+    <img id="qrisLightboxImg" src="" alt="QRIS Dear Umai" />
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../menu-data.js"></script>
+  <script>
+    (() => {
+      const CONFIG = window.DEAR_UMAI_CONFIG || {};
+      const urlParams = new URLSearchParams(window.location.search);
+      const isGtech = (urlParams.get("customer") || "").trim().toLowerCase() === "gtech";
+
+      const paymentContent = document.getElementById("paymentContent");
+      const confirmPaymentLink = document.getElementById("confirmPaymentLink");
+      const backHomeLink = document.getElementById("backHomeLink");
+      const lightbox = document.getElementById("qrisLightbox");
+      const lightboxImg = document.getElementById("qrisLightboxImg");
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+
+      if (isGtech && backHomeLink) {
+        backHomeLink.href = "../?customer=gtech";
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("is-visible"), 2400);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+        showToast("✓ Nomor rekening berhasil disalin!");
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch {}
+        document.body.removeChild(ta);
+      }
+
+      function resolveSrc(path) {
+        if (!path) return "";
+        if (/^https?:\/\//i.test(path) || /^data:image\//i.test(path) || path.startsWith("../")) return path;
+        return `../${path}`;
+      }
+
+      function extractWaNumber(socials) {
+        if (Array.isArray(socials)) {
+          const wa = socials.find((s) => {
+            const n = (s.name || "").toLowerCase();
+            const u = (s.url || "").toLowerCase();
+            return s.icon === "whatsapp" || n.includes("whatsapp") || n === "wa" || u.includes("wa.me") || u.includes("whatsapp.com");
+          });
+          if (wa && wa.url) {
+            const m = wa.url.match(/[?&]phone=(\+?\d+)/i) || wa.url.match(/wa\.me\/(\+?\d+)/i) || wa.url.match(/(\+?\d{8,15})/);
+            if (m) {
+              let num = m[1].replace(/\D/g, "");
+              if (num.startsWith("0")) num = "62" + num.slice(1);
+              if (num.length >= 8) return num;
+            }
+          }
+        }
+        return CONFIG.whatsappNumber || "6281234567890";
+      }
+
+      function syncConfirmCta(socials) {
+        if (isGtech) {
+          confirmPaymentLink.textContent = "KIRIM BUKTI KE GRUP GDC →";
+          confirmPaymentLink.href = CONFIG.gtechTeamsUrl || "#";
+        } else {
+          const waNum = extractWaNumber(socials);
+          const text = "Halo Dear Umai! 👋 Ini bukti pembayaran pesanan saya ya.";
+          confirmPaymentLink.textContent = "KIRIM BUKTI VIA WHATSAPP →";
+          confirmPaymentLink.href = `https://wa.me/${waNum}?text=${encodeURIComponent(text)}`;
+        }
+      }
+
+      function renderPayments(list) {
+        if (!Array.isArray(list) || list.length === 0) {
+          paymentContent.innerHTML = `
+            <div class="empty-state">
+              <p style="font-family:var(--font-display);font-size:1.3rem;color:var(--cocoa);margin-bottom:6px;">
+                Belum ada metode pembayaran tersedia
+              </p>
+              <p>Silakan hubungi kami langsung untuk info pembayaran.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const qrisList = list.filter((p) => p.type === "qris");
+        const transferList = list.filter((p) => p.type !== "qris");
+
+        let html = "";
+
+        if (qrisList.length > 0) {
+          html += `
+            <section class="section-block">
+              <div class="section-heading">📱 Pembayaran via QRIS</div>
+              <div class="qris-grid">
+                ${qrisList
+                  .map((p) => {
+                    const qrisSrc = resolveSrc(p.qrisImage);
+                    const logoSrc = resolveSrc(p.logoImage);
+                    return `
+                    <article class="pay-card qris-card">
+                      <div class="qris-header">
+                        ${logoSrc ? `<img src="${logoSrc}" alt="${p.name}" class="qris-logo" referrerpolicy="no-referrer" />` : ""}
+                        <h2 class="pay-name">${p.name}</h2>
+                      </div>
+                      ${
+                        qrisSrc
+                          ? `
+                        <div class="qris-img-wrap" data-zoom-src="${qrisSrc}" title="Klik untuk perbesar QRIS">
+                          <img src="${qrisSrc}" alt="QRIS ${p.name}" referrerpolicy="no-referrer" />
+                        </div>
+                        <a href="${qrisSrc}" download="QRIS-Dear-Umai-${p.name.replace(/\s+/g, '-')}.jpg" class="btn btn--mint">
+                          ⬇ Simpan Gambar QRIS
+                        </a>
+                      `
+                          : `<p style="color:#6b7280;font-size:0.9rem;">Gambar QRIS belum tersedia.</p>`
+                      }
+                    </article>
+                  `;
+                  })
+                  .join("")}
+              </div>
+            </section>
+          `;
+        }
+
+        if (transferList.length > 0) {
+          html += `
+            <section class="section-block">
+              <div class="section-heading">🏦 Pembayaran via Transfer</div>
+              <div class="transfer-list">
+                ${transferList
+                  .map(
+                    (p) => `
+                  <article class="transfer-card">
+                    <div>
+                      <span class="transfer-bank">${p.name}</span>
+                      <div class="transfer-number">${p.accountNumber || "-"}</div>
+                      ${p.accountHolder ? `<div class="transfer-holder">a/n ${p.accountHolder}</div>` : ""}
+                    </div>
+                    ${
+                      p.accountNumber
+                        ? `<button type="button" class="btn btn--yellow" data-copy-acc="${String(p.accountNumber).replace(/"/g, "&quot;")}">📋 Salin No. Rekening</button>`
+                        : ""
+                    }
+                  </article>
+                `
+                  )
+                  .join("")}
+              </div>
+            </section>
+          `;
+        }
+
+        paymentContent.innerHTML = html;
+      }
+
+      paymentContent.addEventListener("click", (e) => {
+        const copyBtn = e.target.closest("[data-copy-acc]");
+        if (copyBtn) {
+          copyText(copyBtn.dataset.copyAcc);
+          return;
+        }
+        const zoomWrap = e.target.closest("[data-zoom-src]");
+        if (zoomWrap) {
+          lightboxImg.src = zoomWrap.dataset.zoomSrc;
+          lightbox.classList.add("is-open");
+        }
+      });
+
+      lightbox.addEventListener("click", () => lightbox.classList.remove("is-open"));
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") lightbox.classList.remove("is-open");
+      });
+
+      // Local fallback first
+      let localPayments = [];
+      let localSocials = [];
+      try {
+        localPayments = JSON.parse(localStorage.getItem("dear_umai_cms_payments_v1") || "[]");
+        localSocials = JSON.parse(localStorage.getItem("dear_umai_cms_socials_v1") || "[]");
+      } catch {}
+
+      renderPayments(localPayments);
+      syncConfirmCta(localSocials);
+
+      // Pull live data from server.py so all devices see latest QRIS & Rekening
+      fetch("/api/store", { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          if (!json || !json.ok || !json.data) return;
+          if (Array.isArray(json.data.payments)) {
+            renderPayments(json.data.payments);
+          }
+          if (Array.isArray(json.data.socials)) {
+            syncConfirmCta(json.data.socials);
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>

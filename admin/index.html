@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin CMS — Dear Umai</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <!-- =========================================================
+       LOGIN VIEW
+       ========================================================= -->
+  <main class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="login-brand">DEAR UMAI</div>
+      <h1 class="login-title">Admin CMS Login</h1>
+      <p class="login-subtitle">Masuk untuk mengelola daftar produk, harga, varian, dan stok Dear Umai.</p>
+
+      <form id="loginForm" class="login-form" autocomplete="off">
+        <div class="field">
+          <label for="loginId">User ID</label>
+          <input type="text" id="loginId" class="input" placeholder="Masukkan User ID" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" class="input" placeholder="Masukkan Password" required />
+        </div>
+        <p class="form-error" id="loginError" role="alert"></p>
+        <button type="submit" class="btn btn--primary btn--full">MASUK KE CMS →</button>
+      </form>
+
+      <a href="../" class="login-back">← Kembali ke Website Dear Umai</a>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       ADMIN SHELL (AUTHENTICATED)
+       ========================================================= -->
+  <div class="admin-shell is-hidden" id="adminShell">
+    <aside class="sidebar">
+      <div class="sidebar__top">
+        <div class="sidebar__brand">DEAR UMAI</div>
+        <span class="sidebar__role" id="sidebarRole">Admin CMS</span>
+      </div>
+
+      <nav class="sidebar__nav" aria-label="Navigasi CMS">
+        <button type="button" class="sidebar__link is-active" id="navProductsBtn" data-view="products">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+            <line x1="12" y1="22.08" x2="12" y2="12" />
+          </svg>
+          <span>Manajemen Produk</span>
+        </button>
+        <button type="button" class="sidebar__link" id="navTestimonialsBtn" data-view="testimonials">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+          </svg>
+          <span>Manajemen Testimoni</span>
+        </button>
+        <button type="button" class="sidebar__link" id="navOthersBtn" data-view="others">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>Manajemen Lainnya</span>
+        </button>
+      </nav>
+
+      <div class="sidebar__footer">
+        <a href="../" target="_blank" rel="noopener" class="btn btn--mint btn--full">Lihat Website ↗</a>
+        <button type="button" class="btn btn--ghost btn--full" id="logoutBtn">Keluar</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <!-- VIEW 1: MANAJEMEN PRODUK -->
+      <div id="productsView">
+        <header class="topbar">
+          <div>
+            <h1 class="topbar__title">Manajemen Produk</h1>
+            <p class="topbar__subtitle" id="productCountText">Memuat produk...</p>
+          </div>
+          <div class="topbar__actions">
+            <button type="button" class="btn btn--primary" id="openAddProductBtn">+ Tambah Produk</button>
+          </div>
+        </header>
+
+        <section class="toolbar">
+          <div class="filter-tabs" id="adminFilterTabs">
+            <!-- Rendered dynamically from categories by admin.js -->
+          </div>
+          <button type="button" class="btn btn--subtle btn--sm" id="resetDefaultBtn" title="Kembalikan ke daftar menu bawaan">
+            ↺ Reset Default
+          </button>
+        </section>
+
+        <section class="products-grid" id="adminProductsGrid" aria-live="polite">
+          <!-- Rendered dynamically by admin.js -->
+        </section>
+      </div>
+
+      <!-- VIEW 2: MANAJEMEN TESTIMONI -->
+      <div id="testimonialsView" class="is-hidden">
+        <header class="topbar">
+          <div>
+            <h1 class="topbar__title">Manajemen Testimoni</h1>
+            <p class="topbar__subtitle" id="testimonialCountText">Memuat testimoni...</p>
+          </div>
+          <div class="topbar__actions">
+            <button type="button" class="btn btn--primary" id="openAddTestimonialBtn">+ Tambah Testimoni</button>
+          </div>
+        </header>
+
+        <section class="table-card">
+          <div class="table-wrap">
+            <table class="cms-table">
+              <thead>
+                <tr>
+                  <th style="width: 56px;">No</th>
+                  <th style="width: 190px;">Nama</th>
+                  <th style="width: 150px;">Rating</th>
+                  <th>Isi Testimoni</th>
+                  <th style="width: 112px; text-align: right;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="testimonialsTableBody">
+                <!-- Rendered dynamically by admin.js -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+      <!-- VIEW 3: MANAJEMEN LAINNYA (SOSMED & PEMBAYARAN) -->
+      <div id="othersView" class="is-hidden">
+        <!-- SECTION A: MANAJEMEN SOSMED -->
+        <div class="others-section">
+          <header class="topbar">
+            <div>
+              <h1 class="topbar__title">Manajemen Sosmed</h1>
+              <p class="topbar__subtitle" id="socialCountText">Memuat daftar sosmed...</p>
+            </div>
+            <div class="topbar__actions">
+              <button type="button" class="btn btn--primary" id="openAddSocialBtn">+ Tambah Sosmed</button>
+            </div>
+          </header>
+
+          <section class="table-card">
+            <div class="table-wrap">
+              <table class="cms-table">
+                <thead>
+                  <tr>
+                    <th style="width: 56px;">No</th>
+                    <th style="width: 82px;">Logo</th>
+                    <th style="width: 190px;">Nama</th>
+                    <th>URL</th>
+                    <th style="width: 112px; text-align: right;">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="socialsTableBody">
+                  <!-- Rendered dynamically by admin.js -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- SECTION B: MANAJEMEN PEMBAYARAN -->
+        <div class="others-section" style="margin-top: 40px;">
+          <header class="topbar">
+            <div>
+              <h2 class="topbar__title">Manajemen Pembayaran</h2>
+              <p class="topbar__subtitle" id="paymentCountText">Memuat metode pembayaran...</p>
+            </div>
+            <div class="topbar__actions">
+              <button type="button" class="btn btn--primary" id="openAddPaymentBtn">+ Tambah Pembayaran</button>
+            </div>
+          </header>
+
+          <section class="table-card">
+            <div class="table-wrap">
+              <table class="cms-table">
+                <thead>
+                  <tr>
+                    <th style="width: 56px;">No</th>
+                    <th style="width: 82px;">Logo</th>
+                    <th style="width: 190px;">Nama</th>
+                    <th style="width: 120px;">Tipe</th>
+                    <th>Nomor Rekening / QRIS</th>
+                    <th style="width: 112px; text-align: right;">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="paymentsTableBody">
+                  <!-- Rendered dynamically by admin.js -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+        <!-- SECTION C: GALERI MOMEN (FOTO BERJALAN) -->
+        <div class="others-section" style="margin-top: 40px;">
+          <header class="topbar">
+            <div>
+              <h2 class="topbar__title">Galeri Momen Dear Umai</h2>
+              <p class="topbar__subtitle" id="galleryCountText">Upload foto-foto terbaik untuk tampil di galeri berjalan halaman utama.</p>
+            </div>
+            <div class="topbar__actions">
+              <label class="btn btn--primary upload-btn" for="galleryUploadInput">
+                + Upload Foto Galeri
+                <input type="file" id="galleryUploadInput" accept="image/jpeg,image/png,image/webp" multiple hidden />
+              </label>
+            </div>
+          </header>
+
+          <section class="table-card" style="padding: 20px;">
+            <div class="gallery-cms-grid" id="galleryCmsGrid">
+              <!-- Rendered dynamically by admin.js -->
+            </div>
+            <p class="field-hint" style="margin-top: 12px;">
+              Foto yang diupload di sini akan tampil di galeri berjalan halaman utama. Jika kosong, barisan foto otomatis disembunyikan.
+            </p>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       MODAL BACKDROP
+       ========================================================= -->
+  <div class="modal-backdrop" id="modalBackdrop"></div>
+
+  <!-- =========================================================
+       MODAL 1: TAMBAH / EDIT PRODUK
+       ========================================================= -->
+  <div class="modal" id="productFormModal" role="dialog" aria-modal="true" aria-labelledby="productFormTitle">
+    <div class="modal__header">
+      <h2 class="modal__title" id="productFormTitle">Tambah Produk</h2>
+      <button type="button" class="modal__close" data-close-modal aria-label="Tutup modal">✕</button>
+    </div>
+
+    <form id="productForm" class="modal__form" novalidate>
+      <div class="modal__body">
+        <input type="hidden" id="editProductId" />
+
+        <!-- Nama Produk -->
+        <div class="field">
+          <label for="fieldName">Nama Produk <span class="req">*</span></label>
+          <input type="text" id="fieldName" class="input" placeholder="Contoh: Dimsum Classic" required />
+        </div>
+
+        <!-- Foto Produk (Opsional: Upload Foto atau URL Gambar) -->
+        <div class="field">
+          <label>Foto Produk <span style="font-weight:500;color:#6b7280;">(Opsional)</span></label>
+          <div class="radio-group" style="margin-bottom: 10px;">
+            <label class="radio-card">
+              <input type="radio" name="imageSource" value="upload" checked />
+              <span>📷 Upload Foto</span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="imageSource" value="url" />
+              <span>🔗 URL Gambar</span>
+            </label>
+          </div>
+
+          <!-- Panel Upload -->
+          <div id="imageUploadPanel">
+            <label class="upload-dropzone" for="fieldImageFile">
+              <span class="btn btn--mint btn--sm">📷 Pilih File Foto</span>
+              <span class="upload-dropzone__hint">Format JPG, PNG, atau WebP (maks. 10 MB)</span>
+              <input type="file" id="fieldImageFile" accept="image/jpeg,image/png,image/webp" hidden />
+            </label>
+          </div>
+
+          <!-- Panel URL -->
+          <div id="imageUrlPanel" class="is-hidden">
+            <input
+              type="url"
+              id="fieldImageUrl"
+              class="input"
+              placeholder="https://contoh.com/foto-produk.jpg"
+            />
+          </div>
+
+          <!-- Hidden value menyimpan path/URL final -->
+          <input type="hidden" id="fieldImage" />
+
+          <!-- Preview Foto -->
+          <div class="upload-preview is-hidden" id="imagePreviewWrap">
+            <img id="imagePreviewImg" src="" alt="Preview foto produk" referrerpolicy="no-referrer" />
+            <span id="imagePreviewText" style="flex: 1;">Foto siap disimpan</span>
+            <button type="button" class="row-remove-btn" id="clearImageBtn" title="Hapus foto" aria-label="Hapus foto">✕</button>
+          </div>
+
+          <small class="field-hint">Kosongkan jika belum ada foto — otomatis memakai foto dummy sesuai tipe produk.</small>
+        </div>
+
+        <!-- Deskripsi -->
+        <div class="field">
+          <label for="fieldDesc">Deskripsi Singkat</label>
+          <textarea id="fieldDesc" class="input textarea" rows="2" placeholder="Deskripsi singkat produk untuk tampil di kartu menu..."></textarea>
+        </div>
+
+        <!-- Tipe Produk & Tab Etalase -->
+        <div class="form-row-2">
+          <div class="field">
+            <label>Tipe Produk <span class="req">*</span></label>
+            <div class="radio-group">
+              <label class="radio-card">
+                <input type="radio" name="productType" value="makanan" checked />
+                <span>Makanan</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="productType" value="minuman" />
+                <span>Minuman</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fieldStoreTab">Category <span class="req">*</span></label>
+            <div class="inline-add-row">
+              <select id="fieldStoreTab" class="input" required></select>
+              <button type="button" class="btn btn--mint btn--sm" id="toggleNewCategoryBtn" title="Tambah category baru">+ Baru</button>
+            </div>
+            <div class="inline-add-row is-hidden" id="newCategoryWrap" style="margin-top: 8px;">
+              <input type="text" id="newCategoryInput" class="input" placeholder="Nama category baru (cth: Hampers)" />
+              <button type="button" class="btn btn--primary btn--sm" id="saveNewCategoryBtn">Tambah</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Opsi: Varian / Non Varian + Satuan -->
+        <div class="form-row-2">
+          <div class="field">
+            <label>Opsi Produk <span class="req">*</span></label>
+            <div class="radio-group">
+              <label class="radio-card">
+                <input type="radio" name="variantMode" value="non-varian" checked />
+                <span>Non Varian</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="variantMode" value="varian" />
+                <span>Varian</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fieldSatuan">Satuan <span class="req">*</span></label>
+            <input type="text" id="fieldSatuan" class="input" placeholder="Contoh: pcs, cup, ml, box" required />
+          </div>
+        </div>
+
+        <!-- NON VARIAN FIELDS -->
+        <div class="subpanel" id="nonVarianPanel">
+          <div class="subpanel__title">Detail Harga, Stock &amp; Ukuran/Isi (Non Varian)</div>
+          <div class="form-row-3">
+            <div class="field">
+              <label for="fieldPrice">Harga Produk (Rp) <span class="req">*</span></label>
+              <input type="number" id="fieldPrice" class="input" min="0" step="500" placeholder="18000" />
+            </div>
+            <div class="field">
+              <label for="fieldStock">Stock <span class="req">*</span></label>
+              <input type="number" id="fieldStock" class="input" min="0" placeholder="20" />
+            </div>
+            <div class="field">
+              <label for="fieldMeasure" id="measureLabel">Isi <span class="req">*</span></label>
+              <input type="text" id="fieldMeasure" class="input" placeholder="Contoh: 4" />
+            </div>
+          </div>
+        </div>
+
+        <!-- VARIAN FIELDS -->
+        <div class="subpanel is-hidden" id="varianPanel">
+          <div class="subpanel__header">
+            <div class="subpanel__title">Daftar Varian Produk</div>
+            <button type="button" class="btn btn--mint btn--sm" id="addVariantRowBtn">+ Tambah Varian</button>
+          </div>
+          <div class="variant-rows" id="variantRowsContainer">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- BADGE SELECTOR -->
+        <div class="subpanel">
+          <div class="subpanel__header">
+            <div class="subpanel__title">Badge</div>
+            <button type="button" class="btn btn--subtle btn--sm" id="addCategoryRowBtn">+ Tambah Badge</button>
+          </div>
+          <div class="category-rows" id="categoryRowsContainer">
+            <!-- Rendered dynamically -->
+          </div>
+          <small class="field-hint" id="categoryRuleHint">
+            Opsional (boleh tanpa badge) dan bisa lebih dari 1 badge. Jika memilih <strong>SOLD OUT</strong>, tidak bisa menambah badge lain.
+          </small>
+        </div>
+
+        <p class="form-error" id="productFormError" role="alert"></p>
+      </div>
+
+      <div class="modal__footer">
+        <button type="button" class="btn btn--subtle" data-close-modal>Batal</button>
+        <button type="submit" class="btn btn--primary" id="saveProductBtn">Simpan Produk</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: DETAIL PRODUK (VIEW)
+       ========================================================= -->
+  <div class="modal modal--sm" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal__header">
+      <h2 class="modal__title" id="detailModalTitle">Detail Produk</h2>
+      <button type="button" class="modal__close" data-close-modal aria-label="Tutup detail">✕</button>
+    </div>
+
+    <div class="modal__body" id="detailModalBody">
+      <!-- Rendered dynamically -->
+    </div>
+
+    <div class="modal__footer modal__footer--between">
+      <button type="button" class="btn btn--danger" id="detailDeleteBtn">Hapus</button>
+      <button type="button" class="btn btn--primary" id="detailEditBtn">Edit</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: KONFIRMASI HAPUS
+       ========================================================= -->
+  <div class="modal modal--xs" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal__header">
+      <h2 class="modal__title" id="deleteModalTitle">Hapus Produk</h2>
+      <button type="button" class="modal__close" data-close-modal aria-label="Tutup konfirmasi">✕</button>
+    </div>
+
+    <div class="modal__body delete-modal__body">
+      <p class="delete-modal__question">Apakah Anda yakin ingin menghapus produk ini?</p>
+      <p class="delete-modal__target" id="deleteTargetName"></p>
+    </div>
+
+    <div class="modal__footer">
+      <button type="button" class="btn btn--subtle" id="cancelDeleteBtn">Tidak</button>
+      <button type="button" class="btn btn--danger" id="confirmDeleteBtn">Ya</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: TAMBAH / EDIT TESTIMONI
+       ========================================================= -->
+  <div class="modal modal--sm" id="testimonialFormModal" role="dialog" aria-modal="true" aria-labelledby="testimonialFormTitle">
+    <div class="modal__header">
+      <h2 class="modal__title" id="testimonialFormTitle">Tambah Testimoni</h2>
+      <button type="button" class="modal__close" data-close-modal aria-label="Tutup modal">✕</button>
+    </div>
+
+    <form id="testimonialForm" class="modal__form" novalidate>
+      <div class="modal__body">
+        <input type="hidden" id="editTestimonialId" />
+
+        <div class="field">
+          <label for="fieldTestiName">Nama <span class="req">*</span></label>
+          <input type="text" id="fieldTestiName" class="input" placeholder="Contoh: Nadia P." required />
+        </div>
+
+        <div class="field">
+          <label for="fieldTestiRating">Rating <span class="req">*</span></label>
+          <div class="star-picker" id="starPicker" role="radiogroup" aria-label="Pilih rating bintang">
+            <button type="button" class="star-btn is-active" data-star="1" aria-label="1 bintang">★</button>
+            <button type="button" class="star-btn is-active" data-star="2" aria-label="2 bintang">★</button>
+            <button type="button" class="star-btn is-active" data-star="3" aria-label="3 bintang">★</button>
+            <button type="button" class="star-btn is-active" data-star="4" aria-label="4 bintang">★</button>
+            <button type="button" class="star-btn is-active" data-star="5" aria-label="5 bintang">★</button>
+            <span class="star-picker__label" id="starPickerLabel">5 / 5</span>
+          </div>
+          <input type="hidden" id="fieldTestiRating" value="5" />
+        </div>
+
+        <div class="field">
+          <label for="fieldTestiQuote">Isi Testimoni <span class="req">*</span></label>
+          <textarea id="fieldTestiQuote" class="input textarea" rows="4" placeholder="Tulis ulasan pelanggan di sini..." required></textarea>
+        </div>
+
+        <p class="form-error" id="testimonialFormError" role="alert"></p>
+      </div>
+
+      <div class="modal__footer">
+        <button type="button" class="btn btn--subtle" data-close-modal>Batal</button>
+        <button type="submit" class="btn btn--primary" id="saveTestimonialBtn">Simpan Testimoni</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- =========================================================
+       MODAL 5: TAMBAH / EDIT SOSMED
+       ========================================================= -->
+  <div class="modal modal--sm" id="socialFormModal" role="dialog" aria-modal="true" aria-labelledby="socialFormTitle">
+    <div class="modal__header">
+      <h2 class="modal__title" id="socialFormTitle">Tambah Sosmed</h2>
+      <button type="button" class="modal__close" data-close-modal aria-label="Tutup modal">✕</button>
+    </div>
+
+    <form id="socialForm" class="modal__form" novalidate>
+      <div class="modal__body">
+        <input type="hidden" id="editSocialId" />
+
+        <div class="field">
+          <label for="fieldSocialName">Nama Sosmed <span class="req">*</span></label>
+          <input type="text" id="fieldSocialName" class="input" placeholder="Contoh: Instagram, WhatsApp, TikTok" required />
+        </div>
+
+        <div class="field">
+          <label for="fieldSocialUrl">URL <span class="req">*</span></label>
+          <input type="url" id="fieldSocialUrl" class="input" placeholder="https://instagram.com/dearumai.id" required />
+        </div>
+
+        <div class="field">
+          <label>Logo <span class="req">*</span></label>
+          <div class="radio-group" style="margin-bottom: 10px;">
+            <label class="radio-card">
+              <input type="radio" name="socialLogoMode" value="icon" checked />
+              <span>✨ Pilih Icon</span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="socialLogoMode" value="upload" />
+              <span>📷 Upload Logo</span>
+            </label>
+          </div>
+
+          <div id="socialIconPanel">
+            <div class="icon-picker-grid" id="socialIconPicker"></div>
+            <input type="hidden" id="fieldSocialIcon" value="instagram" />
+          </div>
+
+          <div id="socialUploadPanel" class="is-hidden">
+            <label class="upload-dropzone" for="fieldSocialLogoFile">
+              <span class="btn btn--mint btn--sm">📷 Pilih File Logo</span>
+              <span class="upload-dropzone__hint">Format JPG, PNG, atau WebP</span>
+              <input type="file" id="fieldSocialLogoFile" accept="image/jpeg,image/png,image/webp" hidden />
+            </label>
+            <input type="hidden" id="fieldSocialLogoImage" />
+            <div class="upload-preview is-hidden" id="socialLogoPreviewWrap">
+              <img id="socialLogoPreviewImg" src="" alt="Preview logo sosmed" />
+              <span id="socialLogoPreviewText" style="flex: 1;">Logo siap disimpan</span>
+              <button type="button" class="row-remove-btn" id="clearSocialLogoBtn" aria-label="Hapus logo">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="form-error" id="socialFormError" role="alert"></p>
+      </div>
+
+      <div class="modal__footer">
+        <button type="button" class="btn btn--subtle" data-close-modal>Batal</button>
+        <button type="submit" class="btn btn--primary">Simpan Sosmed</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- =========================================================
+       MODAL 6: TAMBAH / EDIT METODE PEMBAYARAN
+       ========================================================= -->
+  <div class="modal modal--sm" id="paymentFormModal" role="dialog" aria-modal="true" aria-labelledby="paymentFormTitle">
+    <div class="modal__header">
+      <h2 class="modal__title" id="paymentFormTitle">Tambah Metode Pembayaran</h2>
+      <button type="button" class="modal__close" data-close-modal aria-label="Tutup modal">✕</button>
+    </div>
+
+    <form id="paymentForm" class="modal__form" novalidate>
+      <div class="modal__body">
+        <input type="hidden" id="editPaymentId" />
+
+        <div class="field">
+          <label for="fieldPaymentName">Nama Metode Pembayaran <span class="req">*</span></label>
+          <input type="text" id="fieldPaymentName" class="input" placeholder="Contoh: BCA, GoPay, QRIS Dear Umai" required />
+        </div>
+
+        <div class="field">
+          <label>Tipe Metode Pembayaran <span class="req">*</span></label>
+          <div class="radio-group">
+            <label class="radio-card">
+              <input type="radio" name="paymentType" value="transfer" checked />
+              <span>🏦 Transfer</span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="paymentType" value="qris" />
+              <span>📱 QRIS</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Transfer Panel -->
+        <div class="subpanel" id="paymentTransferPanel">
+          <div class="field">
+            <label for="fieldPaymentAccount">Nomor Rekening <span class="req">*</span></label>
+            <input type="text" id="fieldPaymentAccount" class="input" placeholder="Contoh: 5271093102" />
+          </div>
+          <div class="field">
+            <label for="fieldPaymentHolder">Nama Pemilik Rekening <span class="req">*</span></label>
+            <input type="text" id="fieldPaymentHolder" class="input" placeholder="Contoh: ILHAM ANUGRAH" />
+          </div>
+        </div>
+
+        <!-- QRIS Panel -->
+        <div class="subpanel is-hidden" id="paymentQrisPanel">
+          <div class="field" id="paymentLogoField">
+            <label>Logo Pembayaran <span style="font-weight:500;color:#6b7280;">(Opsional)</span></label>
+            <label class="upload-dropzone" for="fieldPaymentLogoFile">
+              <span class="btn btn--mint btn--sm">📷 Upload Logo</span>
+              <span class="upload-dropzone__hint">Format JPG, PNG, atau WebP</span>
+              <input type="file" id="fieldPaymentLogoFile" accept="image/jpeg,image/png,image/webp" hidden />
+            </label>
+            <input type="hidden" id="fieldPaymentLogoImage" />
+            <div class="upload-preview is-hidden" id="paymentLogoPreviewWrap">
+              <img id="paymentLogoPreviewImg" src="" alt="Preview logo pembayaran" />
+              <span id="paymentLogoPreviewText" style="flex: 1;">Logo siap disimpan</span>
+              <button type="button" class="row-remove-btn" id="clearPaymentLogoBtn" aria-label="Hapus logo">✕</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Upload Gambar QRIS <span class="req">*</span></label>
+            <label class="upload-dropzone" for="fieldPaymentQrisFile">
+              <span class="btn btn--mint btn--sm">📷 Upload Gambar QRIS</span>
+              <span class="upload-dropzone__hint">Format JPG, PNG, atau WebP</span>
+              <input type="file" id="fieldPaymentQrisFile" accept="image/jpeg,image/png,image/webp" hidden />
+            </label>
+            <input type="hidden" id="fieldPaymentQrisImage" />
+            <div class="upload-preview is-hidden" id="paymentQrisPreviewWrap">
+              <img id="paymentQrisPreviewImg" src="" alt="Preview gambar QRIS" />
+              <span id="paymentQrisPreviewText" style="flex: 1;">QRIS siap disimpan</span>
+              <button type="button" class="row-remove-btn" id="clearPaymentQrisBtn" aria-label="Hapus gambar QRIS">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="form-error" id="paymentFormError" role="alert"></p>
+      </div>
+
+      <div class="modal__footer">
+        <button type="button" class="btn btn--subtle" data-close-modal>Batal</button>
+        <button type="submit" class="btn btn--primary">Simpan Pembayaran</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="adminToast" role="status" aria-live="polite"></div>
+
+  <script src="../menu-data.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

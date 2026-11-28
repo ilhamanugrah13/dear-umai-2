@@ -1,0 +1,89 @@
+{
+  "products": [],
+  "categories": [],
+  "testimonials": [
+    {
+      "id": "testi-1795858727830",
+      "author": "MOMMY SASHA",
+      "rating": 5,
+      "quote": "Hey ini Masya Allah beneran kenapa bisa enak banget",
+      "cardBg": "#5ccac8",
+      "shadowColor": "#c2e5e2",
+      "textColor": "#fff6eb"
+    },
+    {
+      "id": "testi-1795858580625",
+      "author": "IBU GINA",
+      "rating": 5,
+      "quote": "Alhamdulillah suka cantik banget packaging hampersnya",
+      "cardBg": "#ff7700",
+      "shadowColor": "#fdcd00",
+      "textColor": "#fff6eb"
+    },
+    {
+      "id": "testi-1",
+      "author": "IBU NADIA",
+      "rating": 5,
+      "quote": "Sukaa. Next time pengen pesan lagi",
+      "cardBg": "#ff7700",
+      "shadowColor": "#fdcd00",
+      "textColor": "#fff6eb"
+    },
+    {
+      "id": "testi-2",
+      "author": "IBU LIVIE",
+      "rating": 5,
+      "quote": "Dimsumnya enak. Ubi ungu yang cheese aku suka juga..",
+      "cardBg": "#5ccac8",
+      "shadowColor": "#c2e5e2",
+      "textColor": "#fff6eb"
+    },
+    {
+      "id": "testi-3",
+      "author": "UMMU ERINA",
+      "rating": 5,
+      "quote": "Alhamdulillah dimsumnya anak - anak pada suka kemarin. Aku angetin lagi pas buka puasa",
+      "cardBg": "#6d3d32",
+      "shadowColor": "#009ede",
+      "textColor": "#fff6eb"
+    }
+  ],
+  "socials": [
+    {
+      "id": "soc-ig",
+      "name": "Instagram",
+      "url": "https://instagram.com/by_dearumai.id",
+      "logoMode": "icon",
+      "icon": "instagram",
+      "logoImage": ""
+    },
+    {
+      "id": "soc-wa",
+      "name": "WhatsApp",
+      "url": "https://wa.me/6281324141434",
+      "logoMode": "icon",
+      "icon": "whatsapp",
+      "logoImage": ""
+    }
+  ],
+  "payments": [
+    {
+      "id": "pay-bca",
+      "name": "DANA",
+      "logoImage": "",
+      "type": "qris",
+      "accountNumber": "",
+      "qrisImage": "assets/products/dear-umai-qris.jpeg"
+    },
+    {
+      "id": "pay-1795865324142",
+      "name": "BCA",
+      "logoImage": "",
+      "type": "transfer",
+      "accountNumber": "5271093102",
+      "accountHolder": "ILHAM ANUGRAH",
+      "qrisImage": ""
+    }
+  ],
+  "gallery": []
+}

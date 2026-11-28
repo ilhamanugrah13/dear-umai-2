@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dear Umai — Cemilan Rumahan &amp; Minuman Segar Bikin Nagih</title>
+  <meta
+    name="description"
+    content="Dear Umai menghadirkan cemilan rumahan renyah dan minuman ringan segar buatan sendiri setiap hari. Pesan praktis langsung via WhatsApp!"
+  />
+  <link rel="preload" as="image" href="assets/hero-banner.jpg" fetchpriority="high" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 1. Announcement Bar (#be008b) -->
+  <div class="announcement-bar">
+    <a href="#menu" id="announcementLink">
+      ✨ GRATIS ONGKIR UNTUK WARGA FORTUNE • PESAN SEKARANG →
+    </a>
+  </div>
+
+  <!-- 2. Floating Header (Partake-style #009ede tactile pills) -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <div class="header-group">
+        <button class="nav-pill nav-pill--icon" id="openMenuBtn" aria-label="Buka navigasi">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+        <a href="#top" class="nav-pill nav-pill--brand">DEAR UMAI</a>
+      </div>
+
+      <div class="header-group">
+        <a href="#menu" class="nav-pill hide-mobile">MENU</a>
+        <a href="#cara-pesan" class="nav-pill hide-mobile">CARA PESAN</a>
+        <a href="#cerita" class="nav-pill hide-mobile">CERITA KAMI</a>
+        <a href="bayar/" class="nav-pill hide-mobile bayar-link">BAYAR</a>
+        <button class="nav-pill nav-pill--icon" id="openCartBtn" aria-label="Buka keranjang belanja">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <path d="M16 10a4 4 0 0 1-8 0" />
+          </svg>
+          <span class="cart-badge is-empty" id="cartBadge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3. Hero Banner -->
+  <section class="hero" id="top">
+    <div class="hero__media">
+      <img
+        src="assets/hero-banner.jpg"
+        alt="Aneka cemilan rumahan dan minuman segar Dear Umai"
+        class="hero__img"
+        fetchpriority="high"
+        decoding="async"
+      />
+      <div class="hero__overlay"></div>
+    </div>
+
+    <div class="hero__inner">
+      <div class="hero__content">
+        <h1 class="hero__title">Cita Rasa Rumahan, Diracik untuk Momen Spesialmu</h1>
+        <p class="hero__subtitle">
+          Dibuat sepenuh hati, digoreng hingga renyah sempurna, dan didinginkan dengan penuh perhatian.
+          Kami percaya tak ada yang mengalahkan cita rasa rumahan. Nikmati camilan gurih yang renyah
+          dan puding lembut lumer di mulut, dibuat fresh khusus saat kamu memesan.
+        </p>
+        <div class="hero__actions">
+          <a href="#menu" class="btn-partake btn-partake--yellow">
+            <span class="btn-partake__bg" aria-hidden="true"></span>
+            <span class="btn-partake__face">JELAJAHI MENU →</span>
+          </a>
+          <a href="#cara-pesan" class="btn-partake" id="heroOrderBtn">
+            <span class="btn-partake__bg" aria-hidden="true"></span>
+            <span class="btn-partake__face">PESAN VIA WHATSAPP</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="hero__badges" aria-hidden="true">
+        <div class="sticker-badge sticker-badge--magenta">✨ 100% HOMEMADE</div>
+        <div class="sticker-badge sticker-badge--mint">🌿 TANPA PENGAWET</div>
+        <div class="sticker-badge sticker-badge--yellow">💛 HALAL &amp; HIGIENIS</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Scrolling Marquee #1 -->
+  <div class="marquee-strip" aria-hidden="true">
+    <div class="marquee-track">
+      <div class="marquee-group">
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+      </div>
+      <div class="marquee-group">
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Featured Menu & Interactive Catalog -->
+  <section class="section" id="menu">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">MENU ANDALAN DEAR UMAI</span>
+        <h2 class="section-title">Semua Rasa Favorit, Tanpa Ribet!</h2>
+        <p class="section-subtitle">
+          Pilih cemilan gurih, manis, atau minuman segar favoritmu. Klik <strong>+ Tambah</strong> lalu
+          langsung kirim pesanan ke WhatsApp kami dalam sekali klik.
+        </p>
+      </div>
+
+      <div class="filter-bar" role="tablist" aria-label="Filter kategori menu">
+        <button class="filter-pill is-active" data-filter="all" role="tab" aria-selected="true">Semua Menu</button>
+        <button class="filter-pill" data-filter="dimsum" role="tab" aria-selected="false">Dimsum</button>
+        <button class="filter-pill" data-filter="manis-gurih" role="tab" aria-selected="false">Manis &amp; Gurih</button>
+        <button class="filter-pill" data-filter="desserts" role="tab" aria-selected="false">Desserts</button>
+        <button class="filter-pill" data-filter="minuman" role="tab" aria-selected="false">Minuman</button>
+      </div>
+
+      <div class="menu-grid" id="menuGrid">
+        <!-- Rendered dynamically by app.js from menu-data.js -->
+      </div>
+
+      <div class="menu-cta-wrap">
+        <button class="btn-partake" id="openCartFromMenu">
+          <span class="btn-partake__bg" aria-hidden="true"></span>
+          <span class="btn-partake__face">LIHAT KERANJANG &amp; CHECKOUT →</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Order & Delivery Channels Card (#009ede 40px-rounded card) -->
+  <section class="channels-section" id="cara-pesan">
+    <div class="channels-card">
+      <h2 class="channels-card__title">Pesan Lebih Praktis</h2>
+      <p class="channels-card__subtitle" id="channelsSubtitle">
+        Mau ngemil sendiri, traktir teman kantor, atau kirim hampers spesial?
+        Dear Umai siap antar hangat dan dingin sampai depan pintu rumahmu!
+      </p>
+
+      <a href="#" class="btn-partake" id="directWaBtn">
+        <span class="btn-partake__bg" aria-hidden="true"></span>
+        <span class="btn-partake__face">CHAT WHATSAPP DEAR UMAI →</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 7. Playful Freshness Showcase + Yellow-Tile Kitchen Counter -->
+  <section class="freshness-section">
+    <div class="container">
+      <h2 class="freshness__title">Ngemil Enak Tanpa Rasa Bersalah!</h2>
+      <p class="freshness__kicker">KENAPA BANYAK YANG JATUH CINTA SAMA DEAR UMAI?</p>
+
+      <div class="freshness-grid">
+        <article class="freshness-item">
+          <div class="freshness-item__icon" style="background-color: #82d8e7;">🍳</div>
+          <h3>Made Fresh to Order</h3>
+          <p>Dimasak &amp; diracik setiap hari sesuai pesanan — bukan stok lama, selalu hangat dan segar.</p>
+        </article>
+        <article class="freshness-item">
+          <div class="freshness-item__icon" style="background-color: #f4c0d6;">🧈</div>
+          <h3>Bahan Pilihan</h3>
+          <p>Menggunakan butter wangi, susu segar, cokelat premium, dan gula aren asli tanpa pemanis buatan.</p>
+        </article>
+        <article class="freshness-item">
+          <div class="freshness-item__icon" style="background-color: #ffebc1;">📦</div>
+          <h3>Kemasan Rapi &amp; Aman</h3>
+          <p>Dikemas higienis, anti tumpah, dan siap langsung diberikan sebagai kado atau hampers manis.</p>
+        </article>
+        <article class="freshness-item">
+          <div class="freshness-item__icon" style="background-color: #c2e5e2;">💛</div>
+          <h3>Harga Ramah Kantong</h3>
+          <p>Kualitas rasa kafe dengan harga usaha rumahan yang pas buat dinikmati setiap hari.</p>
+        </article>
+      </div>
+    </div>
+    <div class="kitchen-counter-strip" aria-hidden="true"></div>
+  </section>
+
+  <!-- 8. Brand Story Split Card (#be008b) -->
+  <section class="story-section" id="cerita">
+    <div class="story-card">
+      <div class="story-card__media">
+        <img
+          src="assets/story-dear-umai.jpg"
+          alt="Aneka sajian rumahan Dear Umai dalam box kraft siap antar"
+          class="story-card__img"
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="story-card__tag">👩‍🍳 Dibuat dengan Cinta dari Rumah</span>
+      </div>
+
+      <div class="story-card__content">
+        <span class="story-card__kicker">CERITA DEAR UMAI</span>
+        <h2 class="story-card__title">Berawal dari Hangatnya Meja Berbuka</h2>
+        <p class="story-card__text">
+          Kami memulai dengan keinginan tulus untuk menghadirkan kehangatan di meja berbuka puasa Anda,
+          yang kini tumbuh menjadi misi harian untuk menceriakan setiap momen lewat camilan buatan tangan
+          yang selalu fresh, siap dinikmati dan dibagikan setiap hari.
+        </p>
+        <p class="story-card__text" style="margin-bottom: 30px;">
+          Kami berharap sajian kami tak sekadar memuaskan selera, tetapi juga menghadirkan sedikit
+          kehangatan ekstra dan senyuman di wajah Anda—menjadikan setiap momen berbagi terasa lebih spesial.
+        </p>
+
+        <a href="#menu" class="btn-partake btn-partake--yellow">
+          <span class="btn-partake__bg" aria-hidden="true"></span>
+          <span class="btn-partake__face">COBAIN SEKARANG →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Testimonials ("Sudah Terbukti Bikin Nagih!" — Partake Focus Slider) -->
+  <section class="testimonials-section" id="testimoni">
+    <h2 class="testimonials__title">Sudah Terbukti Bikin Nagih!</h2>
+
+    <div class="testimonial-carousel" aria-roledescription="carousel" aria-label="Testimoni pelanggan Dear Umai">
+      <button class="testimonial-nav testimonial-nav--prev" id="prevTestimonialBtn" aria-label="Testimoni sebelumnya">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12" />
+          <polyline points="12 19 5 12 12 5" />
+        </svg>
+      </button>
+
+      <div class="testimonial-stage" id="testimonialStage">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+
+      <button class="testimonial-nav testimonial-nav--next" id="nextTestimonialBtn" aria-label="Testimoni berikutnya">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12" />
+          <polyline points="12 5 19 12 12 19" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="testimonial-dots" id="testimonialDots" aria-label="Pilih testimoni"></div>
+
+    <div class="container">
+      <div class="value-pills" aria-hidden="true">
+        <span class="value-pill value-pill--blue">✨ RASA BIKIN KANGEN</span>
+        <span class="value-pill value-pill--orange">🌾 BAHAN BERKUALITAS</span>
+        <span class="value-pill value-pill--teal">💛 COCOK UNTUK KELUARGA</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Social Gallery ("Momen Manis Bareng Dear Umai") -->
+  <section class="social-section">
+    <h2 class="social-section__title">Momen Manis Bareng Dear Umai</h2>
+    <a href="https://instagram.com/dearumai.id" target="_blank" rel="noopener" class="social-section__handle" id="igHandleLink">
+      IKUTI KAMI DI INSTAGRAM @DEARUMAI.ID →
+    </a>
+
+    <div class="social-marquee" id="socialGalleryContainer">
+      <div class="social-marquee__track" id="socialMarqueeTrack">
+        <div class="social-marquee__group">
+          <div class="social-tile"><img src="assets/menu-risoles.jpg" alt="Risoles Mayo Dear Umai" loading="lazy" decoding="async" /></div>
+          <div class="social-tile"><img src="assets/menu-cookies.jpg" alt="Soft-Baked Cookies Dear Umai" loading="lazy" decoding="async" /></div>
+          <div class="social-tile"><img src="assets/menu-kopi.jpg" alt="Es Kopi Susu Gula Aren Dear Umai" loading="lazy" decoding="async" /></div>
+          <div class="social-tile"><img src="assets/menu-pisang.jpg" alt="Pisang Lumer Dear Umai" loading="lazy" decoding="async" /></div>
+          <div class="social-tile"><img src="assets/menu-matcha-berry.jpg" alt="Matcha & Berry Milk Dear Umai" loading="lazy" decoding="async" /></div>
+          <div class="social-tile"><img src="assets/story-kitchen.jpg" alt="Dapur Dear Umai" loading="lazy" decoding="async" /></div>
+        </div>
+        <div class="social-marquee__group" aria-hidden="true">
+          <div class="social-tile"><img src="assets/menu-risoles.jpg" alt="" loading="lazy" decoding="async" /></div>
+          <div class="social-tile"><img src="assets/menu-cookies.jpg" alt="" loading="lazy" decoding="async" /></div>
+          <div class="social-tile"><img src="assets/menu-kopi.jpg" alt="" loading="lazy" decoding="async" /></div>
+          <div class="social-tile"><img src="assets/menu-pisang.jpg" alt="" loading="lazy" decoding="async" /></div>
+          <div class="social-tile"><img src="assets/menu-matcha-berry.jpg" alt="" loading="lazy" decoding="async" /></div>
+          <div class="social-tile"><img src="assets/story-kitchen.jpg" alt="" loading="lazy" decoding="async" /></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. Scrolling Marquee #2 -->
+  <div class="marquee-strip" aria-hidden="true">
+    <div class="marquee-track">
+      <div class="marquee-group">
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+      </div>
+      <div class="marquee-group">
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+        <span>DEAR UMAI</span><span class="marquee-dot"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12. Power Footer (#6d3d32) -->
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">DEAR UMAI</div>
+        <div class="social-icons footer-social-icons">
+          <a href="https://instagram.com/dearumai.id" target="_blank" rel="noopener" class="social-circle social-circle--ig" aria-label="Instagram Dear Umai">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+            </svg>
+          </a>
+          <a href="#" class="social-circle social-circle--wa" id="footerWaCircle" aria-label="WhatsApp Dear Umai">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <ul class="footer-links">
+        <li><a href="#top">Beranda</a></li>
+        <li><a href="#menu">Daftar Menu</a></li>
+        <li><a href="#cara-pesan">Cara Pesan</a></li>
+        <li><a href="#cerita">Cerita Dear Umai</a></li>
+        <li><a href="#testimoni">Testimoni Pelanggan</a></li>
+        <li><a href="bayar/" class="bayar-link">Info Pembayaran</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <div class="footer-bottom">
+    © 2026 DEAR UMAI
+  </div>
+
+  <!-- Backdrop -->
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- Left Drawer: Mobile Navigation -->
+  <aside class="drawer drawer--left" id="navDrawer" aria-label="Menu navigasi">
+    <div class="drawer__header">
+      <h2 class="drawer__title">DEAR UMAI</h2>
+      <button class="drawer__close" data-close-drawer aria-label="Tutup menu">✕</button>
+    </div>
+    <div class="drawer__body">
+      <ul class="mobile-nav-list">
+        <li><a href="#top" data-close-drawer>🏠 Beranda</a></li>
+        <li><a href="#menu" data-close-drawer>🍪 Daftar Menu</a></li>
+        <li><a href="#cara-pesan" data-close-drawer>🛵 Cara Pesan</a></li>
+        <li><a href="#cerita" data-close-drawer>💛 Cerita Kami</a></li>
+        <li><a href="#testimoni" data-close-drawer>⭐ Testimoni</a></li>
+        <li><a href="bayar/" class="bayar-link" data-close-drawer>💳 Info Pembayaran</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- Right Drawer: Shopping Cart & WhatsApp Checkout -->
+  <aside class="drawer drawer--right" id="cartDrawer" aria-label="Keranjang pesanan">
+    <div class="drawer__header">
+      <h2 class="drawer__title">Keranjang Kamu</h2>
+      <button class="drawer__close" data-close-drawer aria-label="Tutup keranjang">✕</button>
+    </div>
+
+    <div class="drawer__body" id="cartItemsContainer">
+      <!-- Rendered dynamically by app.js -->
+    </div>
+
+    <div class="drawer__footer" id="cartFooter">
+      <div class="cart-summary-row">
+        <span>Total Pesanan</span>
+        <span id="cartTotal">Rp0</span>
+      </div>
+
+      <div class="cart-form">
+        <input type="text" id="customerName" class="cart-input" placeholder="Nama kamu (wajib)" />
+        <select id="deliveryMethod" class="cart-input">
+          <option value="Ambil Sendiri" selected>🏡 Ambil Sendiri</option>
+          <option value="Kirim Ke Rumah">🛵 Kirim Ke Rumah</option>
+        </select>
+        <input type="text" id="customerNote" class="cart-input" placeholder="Alamat / catatan (cth: less sugar, ekstra pedas)" />
+      </div>
+
+      <button class="btn-partake" id="checkoutWaBtn" style="width: 100%;">
+        <span class="btn-partake__bg" aria-hidden="true"></span>
+        <span class="btn-partake__face" style="width: 100%;">PESAN VIA WHATSAPP →</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Option Picker Modal -->
+  <div class="option-modal" id="optionModal" role="dialog" aria-modal="true" aria-labelledby="optionModalTitle">
+    <div class="option-modal__header">
+      <h2 class="drawer__title" id="optionModalTitle">Pilih Opsi</h2>
+      <button class="drawer__close" id="closeOptionModalBtn" aria-label="Tutup pilihan opsi">✕</button>
+    </div>
+    <div class="option-modal__body">
+      <div class="option-modal__product">
+        <img src="" alt="" class="option-modal__img" id="optionModalImg" />
+        <div>
+          <div class="option-modal__name" id="optionModalName"></div>
+          <p class="option-modal__desc" id="optionModalDesc"></p>
+        </div>
+      </div>
+
+      <div class="option-modal__section-label" id="optionModalLabel">Pilih Varian (Wajib)</div>
+      <div class="option-choices" id="optionChoices" role="radiogroup"></div>
+
+      <div class="option-modal__qty-row">
+        <span>Jumlah</span>
+        <div class="qty-control">
+          <button class="qty-btn" id="optionQtyMinus" aria-label="Kurangi jumlah">−</button>
+          <strong id="optionQtyValue">1</strong>
+          <button class="qty-btn" id="optionQtyPlus" aria-label="Tambah jumlah">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="option-modal__footer">
+      <button class="btn-partake" id="confirmOptionBtn" style="width: 100%;" disabled>
+        <span class="btn-partake__bg" aria-hidden="true"></span>
+        <span class="btn-partake__face" id="confirmOptionBtnLabel" style="width: 100%;">PILIH OPSI DULU</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- GTech Teams Order Template Modal -->
+  <div class="option-modal" id="gtechOrderModal" role="dialog" aria-modal="true" aria-labelledby="gtechOrderTitle">
+    <div class="option-modal__header">
+      <h2 class="drawer__title" id="gtechOrderTitle">Kirim Pesanan ke GDC</h2>
+      <button class="drawer__close" id="closeGtechOrderBtn" aria-label="Tutup popup pesanan">✕</button>
+    </div>
+    <div class="option-modal__body">
+      <p style="font-size: 0.9rem; color: #4f5678; margin-bottom: 12px;">
+        Grup Teams <strong>GDC</strong> tidak mendukung pengisian teks otomatis lewat link.
+        Teks pesanan kamu sudah disiapkan di bawah — klik tombol untuk <strong>salin otomatis</strong> lalu tinggal <strong>Paste (Ctrl+V / Cmd+V)</strong> di grup GDC!
+      </p>
+      <textarea id="gtechOrderText" class="cart-input" rows="8" readonly style="font-family: monospace; font-size: 0.86rem; line-height: 1.5; resize: vertical;"></textarea>
+    </div>
+    <div class="option-modal__footer" style="display: flex; flex-direction: column; gap: 10px;">
+      <button class="btn-partake" id="copyAndOpenGdcBtn" style="width: 100%;">
+        <span class="btn-partake__bg" aria-hidden="true"></span>
+        <span class="btn-partake__face" style="width: 100%;">SALIN TEKS &amp; BUKA GRUP GDC →</span>
+      </button>
+      <a href="#" id="openDirectIlhamTeamsBtn" target="_blank" rel="noopener" style="text-align: center; font-family: var(--font-accent); font-size: 0.96rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--cobalt); padding: 6px;">
+        Atau Chat DM Ilham (Teks Terisi Otomatis) ↗
+      </a>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="menu-data.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
