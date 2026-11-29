@@ -407,13 +407,13 @@
   }
 
   function syncStoreToServer() {
-    if (!hasHydratedFromServer) return;
+    if (!isAuthenticated() || !hasHydratedFromServer) return;
     clearTimeout(syncTimer);
     syncTimer = setTimeout(() => {
       const payload = { products, categories, testimonials, socials, payments, gallery };
       if (window.DearUmaiDB) {
         window.DearUmaiDB.saveStore(payload).catch(() => {
-          // Offline / static fallback: localStorage still persists locally
+          showToast("⚠ Gagal menyimpan ke Supabase. Periksa koneksi internet.");
         });
         return;
       }
@@ -463,7 +463,10 @@
         }
       }
     } catch {
-      hasHydratedFromServer = true;
+      // Do NOT set hasHydratedFromServer = true on network error so we never overwrite Supabase with stale/empty data
+      if (isAuthenticated()) {
+        showToast("⚠ Gagal memuat data dari Supabase. Refresh halaman sebelum menyimpan.");
+      }
     }
   }
 
@@ -702,6 +705,7 @@
         loginError.textContent = "";
         loginForm.reset();
         renderAuthState();
+        hydrateFromServer();
         showToast(`✓ Selamat datang, ${id}!`);
       } else {
         loginError.textContent = "User ID atau Password salah. Silakan coba lagi.";
