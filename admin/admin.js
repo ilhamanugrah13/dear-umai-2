@@ -547,12 +547,13 @@
   }
 
   function getCategoryLabel(slug) {
-    const found = categories.find((c) => c.slug === slug);
+    const found = categories.find((c) => c.slug === slug) || DEFAULT_CATEGORIES.find((c) => c.slug === slug);
     return found ? found.label : slug;
   }
 
   function renderCategorySelectOptions(selectedSlug) {
-    fieldStoreTab.innerHTML = categories
+    const source = categories.length > 0 ? categories : DEFAULT_CATEGORIES;
+    fieldStoreTab.innerHTML = source
       .map(
         (c) => `<option value="${c.slug}" ${c.slug === selectedSlug ? "selected" : ""}>${c.label}</option>`
       )
@@ -715,8 +716,9 @@
       }
     } catch (err) {
       adminsLoaded = false;
+      const detail = err && err.message ? ` (${err.message})` : "";
       loginError.textContent =
-        "Gagal memuat daftar akun admin dari Supabase. Pastikan script SQL dear_umai_admins sudah dijalankan.";
+        `Gagal memuat daftar akun admin dari Supabase${detail}. Pastikan script SQL dear_umai_admins sudah dijalankan di Supabase SQL Editor.`;
     }
   }
 
@@ -2302,6 +2304,13 @@
       options: variantMode === "varian" ? options : [],
     };
 
+    if (!categories.some((c) => c.slug === storeTab)) {
+      const defCat = DEFAULT_CATEGORIES.find((c) => c.slug === storeTab);
+      if (defCat) {
+        saveCategories([...categories, { ...defCat }]);
+      }
+    }
+
     if (editingId) {
       const updated = products.map((p) => (p.id === editingId ? payload : p));
       saveProducts(updated);
@@ -2396,6 +2405,17 @@
       return;
     }
 
+    if (pendingDeleteType === "reset-products") {
+      saveProducts([]);
+      pruneUnusedCategories();
+      pendingDeleteId = null;
+      closeAllModals();
+      renderAdminFilterTabs();
+      renderProductGrid();
+      showToast("✓ Semua produk berhasil dihapus.");
+      return;
+    }
+
     const target = products.find((p) => p.id === pendingDeleteId);
     saveProducts(products.filter((p) => p.id !== pendingDeleteId));
     pruneUnusedCategories();
@@ -2407,13 +2427,17 @@
   });
 
   resetDefaultBtn.addEventListener("click", () => {
-    const seeded = hydrateDefaultProducts();
-    saveProducts(seeded);
-    saveCategories([...DEFAULT_CATEGORIES]);
-    pruneUnusedCategories();
-    renderAdminFilterTabs();
-    renderProductGrid();
-    showToast("↺ Daftar produk dikembalikan ke default.");
+    pendingDeleteType = "reset-products";
+    pendingDeleteId = "all";
+    if (deleteModalTitle) deleteModalTitle.textContent = "Reset Default";
+    if (deleteModalQuestion) {
+      deleteModalQuestion.textContent = "Apakah Anda yakin ingin menghapus semua produk?";
+    }
+    deleteTargetName.textContent =
+      products.length > 0
+        ? `Total ${products.length} produk akan dihapus.`
+        : "Daftar produk saat ini sudah kosong.";
+    openModal(deleteModal);
   });
 
   modalBackdrop.addEventListener("click", closeAllModals);

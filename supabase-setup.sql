@@ -68,3 +68,9 @@ CREATE POLICY "Public write dear_umai_admins"
   ON public.dear_umai_admins FOR ALL
   USING (true)
   WITH CHECK (true);
+
+-- 4. Berikan hak akses eksplisit ke role anon & authenticated lalu reload schema cache PostgREST
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.dear_umai_store TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.dear_umai_admins TO anon, authenticated;
+NOTIFY pgrst, 'reload schema';
