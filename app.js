@@ -14,9 +14,10 @@
     } catch {
       // ignore storage errors
     }
-    return window.DEAR_UMAI_MENU;
+    return [];
   }
   let MENU = loadStorefrontMenu();
+  let isStoreLoading = true;
   function loadStorefrontCategories() {
     try {
       const saved = localStorage.getItem("dear_umai_cms_categories_v1");
@@ -27,7 +28,7 @@
     } catch {
       // ignore storage errors
     }
-    return null;
+    return [];
   }
   let CUSTOM_CATEGORIES = loadStorefrontCategories();
   const CATEGORY_THEMES = { ...(window.DEAR_UMAI_CATEGORY_THEMES || {}) };
@@ -52,7 +53,7 @@
     } catch {
       // ignore
     }
-    return window.DEAR_UMAI_TESTIMONIALS;
+    return [];
   }
   let TESTIMONIALS = loadStorefrontTestimonials();
 
@@ -211,7 +212,17 @@
 
   // Render Menu Cards
   function renderMenu() {
-    document.body.classList.toggle("no-products", MENU.length === 0);
+    document.body.classList.toggle("no-products", !isStoreLoading && MENU.length === 0);
+    if (isStoreLoading && MENU.length === 0) {
+      menuGrid.innerHTML = `
+        <div style="grid-column: 1 / -1; text-align: center; padding: 48px 16px;">
+          <p style="font-family: var(--font-display); font-size: 1.35rem; color: var(--cobalt);">
+            Memuat menu terbaru...
+          </p>
+        </div>
+      `;
+      return;
+    }
     const query = state.search.trim().toLowerCase();
     let filtered = MENU.filter((item) => {
       const matchCategory = query || state.filter === "all" || item.category === state.filter;
@@ -957,7 +968,11 @@
 
   function renderStorefrontSocials(list) {
     const container = document.querySelector(".social-icons");
-    if (!container || !Array.isArray(list) || list.length === 0) return;
+    if (!container) return;
+    if (!Array.isArray(list) || list.length === 0) {
+      container.innerHTML = "";
+      return;
+    }
     container.innerHTML = list
       .map((s) => {
         if (s.logoMode === "upload" && s.logoImage) {
@@ -969,14 +984,7 @@
       .join("");
   }
 
-  try {
-    const savedSocials = JSON.parse(localStorage.getItem("dear_umai_cms_socials_v1") || "null");
-    if (Array.isArray(savedSocials) && savedSocials.length > 0) {
-      renderStorefrontSocials(savedSocials);
-    }
-  } catch {
-    // ignore
-  }
+  renderStorefrontSocials(SOCIALS_LIST);
 
   let GALLERY_LIST = [];
   try {
@@ -1020,45 +1028,65 @@
 
   renderStorefrontGallery();
 
-  // Pull latest CMS products, categories, testimonials, socials & gallery from Supabase (or server.py fallback)
-  const storefrontFetch = window.DearUmaiDB
-    ? window.DearUmaiDB.fetchStore()
-    : fetch("/api/store", { cache: "no-store" })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((json) => (json && json.ok ? json.data : null));
+  // Always pull latest CMS products, categories, testimonials, socials & gallery from Supabase (single source of truth)
+  let lastStoreFetchAt = 0;
+  function fetchAndApplyStore() {
+    lastStoreFetchAt = Date.now();
+    const storefrontFetch = window.DearUmaiDB
+      ? window.DearUmaiDB.fetchStore()
+      : fetch("/api/store", { cache: "no-store" })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((json) => (json && json.ok ? json.data : null));
 
-  storefrontFetch
-    .then((data) => {
-      if (!data) return;
-      if (Array.isArray(data.categories)) {
-        CUSTOM_CATEGORIES = data.categories;
-        applyCategoryThemes(CUSTOM_CATEGORIES);
-      }
-      if (Array.isArray(data.products)) {
-        MENU = data.products;
-      }
-      if (Array.isArray(data.testimonials)) {
-        TESTIMONIALS = data.testimonials;
-        state.activeTestimonial = 0;
+    return storefrontFetch
+      .then((data) => {
+        isStoreLoading = false;
+        if (data && typeof data === "object") {
+          CUSTOM_CATEGORIES = Array.isArray(data.categories) ? data.categories : [];
+          applyCategoryThemes(CUSTOM_CATEGORIES);
+          MENU = Array.isArray(data.products) ? data.products : [];
+          TESTIMONIALS = Array.isArray(data.testimonials) ? data.testimonials : [];
+          state.activeTestimonial = 0;
+          SOCIALS_LIST = Array.isArray(data.socials) ? data.socials : [];
+          GALLERY_LIST = Array.isArray(data.gallery) ? data.gallery : [];
+
+          try {
+            localStorage.setItem("dear_umai_cms_categories_v1", JSON.stringify(CUSTOM_CATEGORIES));
+            localStorage.setItem("dear_umai_cms_products_v1", JSON.stringify(MENU));
+            localStorage.setItem("dear_umai_cms_testimonials_v1", JSON.stringify(TESTIMONIALS));
+            localStorage.setItem("dear_umai_cms_socials_v1", JSON.stringify(SOCIALS_LIST));
+            localStorage.setItem("dear_umai_cms_gallery_v1", JSON.stringify(GALLERY_LIST));
+            if (Array.isArray(data.payments)) {
+              localStorage.setItem("dear_umai_cms_payments_v1", JSON.stringify(data.payments));
+            }
+          } catch {
+            // ignore storage quota errors
+          }
+        }
         renderTestimonials();
-      }
-      if (Array.isArray(data.socials)) {
-        SOCIALS_LIST = data.socials;
         renderStorefrontSocials(SOCIALS_LIST);
         syncDirectOrderLinks();
         syncInstagramHandle(SOCIALS_LIST);
-      }
-      if (Array.isArray(data.gallery)) {
-        GALLERY_LIST = data.gallery;
-      }
-      renderStorefrontGallery();
-      renderStorefrontFilterTabs();
-      renderMenu();
-      renderCart();
-    })
-    .catch(() => {
-      // Static server fallback
-    });
+        renderStorefrontGallery();
+        renderStorefrontFilterTabs();
+        renderMenu();
+        renderCart();
+      })
+      .catch(() => {
+        isStoreLoading = false;
+        renderStorefrontFilterTabs();
+        renderMenu();
+      });
+  }
+
+  fetchAndApplyStore();
+
+  // Re-sync with Supabase whenever user returns to the tab after >= 15s
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && Date.now() - lastStoreFetchAt >= 15000) {
+      fetchAndApplyStore();
+    }
+  });
 
   // Load Google Fonts asynchronously AFTER initial page load so it never blocks rendering
   window.addEventListener("load", () => {

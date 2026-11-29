@@ -574,7 +574,7 @@
         if (e.key === "Escape") lightbox.classList.remove("is-open");
       });
 
-      // Local fallback first
+      // Cached data first (only render immediately if cache has items; otherwise wait for live Supabase)
       let localPayments = [];
       let localSocials = [];
       try {
@@ -582,10 +582,12 @@
         localSocials = JSON.parse(localStorage.getItem("dear_umai_cms_socials_v1") || "[]");
       } catch {}
 
-      renderPayments(localPayments);
+      if (Array.isArray(localPayments) && localPayments.length > 0) {
+        renderPayments(localPayments);
+      }
       syncConfirmCta(localSocials);
 
-      // Pull live data from Supabase (or server.py fallback) so all devices see latest QRIS & Rekening
+      // Always pull live data from Supabase (single source of truth)
       const loadStorePromise = window.DearUmaiDB
         ? window.DearUmaiDB.fetchStore()
         : fetch("/api/store", { cache: "no-store" })
@@ -594,15 +596,18 @@
 
       loadStorePromise
         .then((data) => {
-          if (!data) return;
-          if (Array.isArray(data.payments)) {
-            renderPayments(data.payments);
-          }
-          if (Array.isArray(data.socials)) {
-            syncConfirmCta(data.socials);
-          }
+          const livePayments = data && Array.isArray(data.payments) ? data.payments : [];
+          const liveSocials = data && Array.isArray(data.socials) ? data.socials : [];
+          try {
+            localStorage.setItem("dear_umai_cms_payments_v1", JSON.stringify(livePayments));
+            localStorage.setItem("dear_umai_cms_socials_v1", JSON.stringify(liveSocials));
+          } catch {}
+          renderPayments(livePayments);
+          syncConfirmCta(liveSocials);
         })
-        .catch(() => {});
+        .catch(() => {
+          renderPayments(localPayments);
+        });
     })();
   </script>
 </body>

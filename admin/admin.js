@@ -269,19 +269,26 @@
   let admins = [];
   let adminsLoaded = false;
   let isFirstTimeSetup = false;
+  let hasHydratedFromServer = false;
   categories = loadCategories();
   products = loadProducts();
   testimonials = loadTestimonials();
   socials = loadSocials();
   payments = loadPayments();
   gallery = loadGallery();
-  pruneUnusedCategories();
 
-  function pruneUnusedCategories() {
+  function pruneUnusedCategories(shouldSync = true) {
     const usedSlugs = new Set(products.map((p) => p.category).filter(Boolean));
     const cleaned = categories.filter((c) => usedSlugs.has(c.slug));
     if (cleaned.length !== categories.length) {
-      saveCategories(cleaned);
+      if (shouldSync) {
+        saveCategories(cleaned);
+      } else {
+        categories = cleaned;
+        try {
+          localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(cleaned));
+        } catch {}
+      }
     }
   }
 
@@ -299,26 +306,12 @@
       const raw = localStorage.getItem(CATEGORIES_STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed)) return parsed;
       }
     } catch {
       // ignore storage errors
     }
-    saveCategories(DEFAULT_CATEGORIES);
-    return [...DEFAULT_CATEGORIES];
-  }
-
-  function hydrateDefaultTestimonials() {
-    const seed = Array.isArray(window.DEAR_UMAI_TESTIMONIALS) ? window.DEAR_UMAI_TESTIMONIALS : [];
-    return seed.map((t, idx) => ({
-      id: t.id || `testi-${idx + 1}`,
-      author: t.author || "Pelanggan",
-      rating: typeof t.rating === "number" ? t.rating : 5,
-      quote: t.quote || "",
-      cardBg: t.cardBg || TESTIMONIAL_PALETTES[idx % TESTIMONIAL_PALETTES.length].cardBg,
-      shadowColor: t.shadowColor || TESTIMONIAL_PALETTES[idx % TESTIMONIAL_PALETTES.length].shadowColor,
-      textColor: t.textColor || "#fff6eb",
-    }));
+    return [];
   }
 
   function loadTestimonials() {
@@ -331,13 +324,7 @@
     } catch {
       // ignore
     }
-    const seeded = hydrateDefaultTestimonials();
-    try {
-      localStorage.setItem(TESTIMONIALS_STORAGE_KEY, JSON.stringify(seeded));
-    } catch {
-      // ignore
-    }
-    return seeded;
+    return [];
   }
 
   function saveTestimonials(list) {
@@ -350,28 +337,6 @@
     syncStoreToServer();
   }
 
-  function hydrateDefaultSocials() {
-    const cfg = window.DEAR_UMAI_CONFIG || {};
-    return [
-      {
-        id: "soc-ig",
-        name: "Instagram",
-        url: cfg.instagramUrl || "https://instagram.com/dearumai.id",
-        logoMode: "icon",
-        icon: "instagram",
-        logoImage: "",
-      },
-      {
-        id: "soc-wa",
-        name: "WhatsApp",
-        url: `https://wa.me/${cfg.whatsappNumber || "6281234567890"}`,
-        logoMode: "icon",
-        icon: "whatsapp",
-        logoImage: "",
-      },
-    ];
-  }
-
   function loadSocials() {
     try {
       const raw = localStorage.getItem(SOCIALS_STORAGE_KEY);
@@ -382,13 +347,7 @@
     } catch {
       // ignore
     }
-    const seeded = hydrateDefaultSocials();
-    try {
-      localStorage.setItem(SOCIALS_STORAGE_KEY, JSON.stringify(seeded));
-    } catch {
-      // ignore
-    }
-    return seeded;
+    return [];
   }
 
   function saveSocials(list) {
@@ -401,20 +360,6 @@
     syncStoreToServer();
   }
 
-  function hydrateDefaultPayments() {
-    return [
-      {
-        id: "pay-bca",
-        name: "BCA",
-        logoImage: "",
-        type: "transfer",
-        accountNumber: "5271093102",
-        accountHolder: "ILHAM ANUGRAH",
-        qrisImage: "",
-      },
-    ];
-  }
-
   function loadPayments() {
     try {
       const raw = localStorage.getItem(PAYMENTS_STORAGE_KEY);
@@ -425,13 +370,7 @@
     } catch {
       // ignore
     }
-    const seeded = hydrateDefaultPayments();
-    try {
-      localStorage.setItem(PAYMENTS_STORAGE_KEY, JSON.stringify(seeded));
-    } catch {
-      // ignore
-    }
-    return seeded;
+    return [];
   }
 
   function savePayments(list) {
@@ -468,6 +407,7 @@
   }
 
   function syncStoreToServer() {
+    if (!hasHydratedFromServer) return;
     clearTimeout(syncTimer);
     syncTimer = setTimeout(() => {
       const payload = { products, categories, testimonials, socials, payments, gallery };
@@ -493,32 +433,26 @@
             .then((r) => (r.ok ? r.json() : null))
             .then((j) => (j && j.ok ? j.data : null));
 
-      if (data) {
-        if (Array.isArray(data.categories)) {
-          categories = data.categories;
+      hasHydratedFromServer = true;
+
+      if (data && typeof data === "object") {
+        categories = Array.isArray(data.categories) ? data.categories : [];
+        products = Array.isArray(data.products) ? data.products : [];
+        testimonials = Array.isArray(data.testimonials) ? data.testimonials : [];
+        socials = Array.isArray(data.socials) ? data.socials : [];
+        payments = Array.isArray(data.payments) ? data.payments : [];
+        gallery = Array.isArray(data.gallery) ? data.gallery : [];
+
+        try {
           localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(categories));
-        }
-        if (Array.isArray(data.products)) {
-          products = data.products;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
-        }
-        if (Array.isArray(data.testimonials)) {
-          testimonials = data.testimonials;
           localStorage.setItem(TESTIMONIALS_STORAGE_KEY, JSON.stringify(testimonials));
-        }
-        if (Array.isArray(data.socials)) {
-          socials = data.socials;
           localStorage.setItem(SOCIALS_STORAGE_KEY, JSON.stringify(socials));
-        }
-        if (Array.isArray(data.payments)) {
-          payments = data.payments;
           localStorage.setItem(PAYMENTS_STORAGE_KEY, JSON.stringify(payments));
-        }
-        if (Array.isArray(data.gallery)) {
-          gallery = data.gallery;
           localStorage.setItem(GALLERY_STORAGE_KEY, JSON.stringify(gallery));
-        }
-        pruneUnusedCategories();
+        } catch {}
+
+        pruneUnusedCategories(false);
         if (isAuthenticated()) {
           renderAdminFilterTabs();
           renderProductGrid();
@@ -527,12 +461,9 @@
           renderPaymentsTable();
           renderGalleryGrid();
         }
-      } else {
-        // First time on Supabase / server: push initial seeded data
-        syncStoreToServer();
       }
     } catch {
-      // Static fallback: localStorage mode works fine
+      hasHydratedFromServer = true;
     }
   }
 
@@ -616,29 +547,6 @@
     return isDrink ? "../assets/dummy-minuman.jpg" : "../assets/dummy-makanan.jpg";
   }
 
-  function hydrateDefaultProducts() {
-    const seed = Array.isArray(window.DEAR_UMAI_MENU) ? window.DEAR_UMAI_MENU : [];
-    return seed.map((item) => {
-      const hasOptions = Array.isArray(item.options) && item.options.length > 0;
-      const productType = item.productType || (item.category === "minuman" ? "minuman" : "makanan");
-      return {
-        ...item,
-        productType,
-        variantMode: hasOptions ? "varian" : "non-varian",
-        satuan: item.satuan || (productType === "minuman" ? "ml" : "pcs"),
-        measure: item.measure || (productType === "minuman" ? "300" : "4"),
-        stock: typeof item.stock === "number" ? item.stock : 20,
-        options: hasOptions
-          ? item.options.map((opt) => ({
-              ...opt,
-              stock: typeof opt.stock === "number" ? opt.stock : 15,
-            }))
-          : [],
-        badges: Array.isArray(item.badges) ? item.badges : [],
-      };
-    });
-  }
-
   function loadProducts() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -649,9 +557,7 @@
     } catch {
       // ignore storage errors
     }
-    const seeded = hydrateDefaultProducts();
-    saveProducts(seeded);
-    return seeded;
+    return [];
   }
 
   function saveProducts(list) {

@@ -1,9 +1,10 @@
 /**
  * ============================================================
- * DATA MENU & KONFIGURASI TOKO — DEAR UMAI
+ * KONFIGURASI TOKO & TEMA KATEGORI — DEAR UMAI
  * ============================================================
- * Anda dapat dengan mudah mengganti nama toko, nomor WhatsApp,
- * akun Instagram, serta daftar menu & harga di file ini!
+ * Seluruh data produk, kategori, testimoni, sosmed, pembayaran,
+ * dan galeri dikelola sepenuhnya melalui Admin CMS (/admin/)
+ * dan disimpan di Supabase. Tidak ada data produk hardcoded.
  */
 
 window.DEAR_UMAI_CONFIG = {
@@ -11,8 +12,9 @@ window.DEAR_UMAI_CONFIG = {
   tagline: "Cemilan Rumahan & Minuman Segar",
   announcementText: "✨ GRATIS ONGKIR UNTUK WARGA FORTUNE • PESAN SEKARANG →",
   announcementTextGtech: "✨ GRATIS ONGKIR UNTUK KARYAWAN GTECH • PESAN SEKARANG →",
-  whatsappNumber: "6281234567890", // Ganti dengan nomor WA Anda (format 628xxx tanpa + atau 0)
-  gtechTeamsUrl: "https://teams.microsoft.com/l/chat/19%3A5c82b855b6e74da1ad2fc999cbbca67b%40thread.v2/conversations?context=%7B%22contextType%22%3A%22chat%22%7D",
+  whatsappNumber: "",
+  gtechTeamsUrl:
+    "https://teams.microsoft.com/l/chat/19%3A5c82b855b6e74da1ad2fc999cbbca67b%40thread.v2/conversations?context=%7B%22contextType%22%3A%22chat%22%7D",
   instagramHandle: "@dearumai.id",
   instagramUrl: "https://instagram.com/dearumai.id",
   tiktokUrl: "https://tiktok.com/@dearumai.id",
@@ -27,223 +29,6 @@ window.DEAR_UMAI_CATEGORY_THEMES = {
   minuman: { label: "Minuman", cardBg: "#c2e5e2", titleColor: "#006963" },
 };
 
-window.DEAR_UMAI_MENU = [
-  // === TAB: DIMSUM ===
-  {
-    id: "dimsum-classic",
-    name: "Dimsum Classic",
-    category: "dimsum",
-    categoryLabel: "Dimsum",
-    price: 10000,
-    unit: "No Topping • 3 Pilihan",
-    badges: ["BEST SELLER", "FAVORIT"],
-    description: "Dimsum ayam & udang original tanpa topping, padat daging dengan kulit lembut. Tersedia hangat & frozen!",
-    image: "assets/story-kitchen.jpg",
-    optionLabel: "Pilih Porsi / Jenis",
-    options: [
-      { id: "4pcs", label: "4 pcs (Matang)", price: 10000 },
-      { id: "16pcs", label: "16 pcs (Matang)", price: 40000 },
-      { id: "10pcs-frozen", label: "10 pcs (Frozen)", price: 25000 },
-    ],
-  },
-  {
-    id: "dimsum-mentai-lumer",
-    name: "Dimsum Mentai Lumer",
-    category: "dimsum",
-    categoryLabel: "Dimsum",
-    price: 25000,
-    unit: "Isi 4 pcs",
-    badges: ["FAVORIT"],
-    description: "Dimsum hangat disiram saus mentai creamy yang di-torch harum dengan taburan nori gurih.",
-    image: "assets/hero-banner.jpg",
-  },
-  {
-    id: "gyoza-panggang-gurih",
-    name: "Gyoza Panggang Gurih",
-    category: "dimsum",
-    categoryLabel: "Dimsum",
-    price: 22000,
-    unit: "Isi 5 pcs",
-    badges: ["BARU"],
-    description: "Kulit renyah di bawah dan lembut di atas dengan isian ayam cincang bumbu rumahan yang wangi.",
-    image: "assets/menu-risoles.jpg",
-  },
-  {
-    id: "dimsum-keju-mozza",
-    name: "Dimsum Keju Mozzarella",
-    category: "dimsum",
-    categoryLabel: "Dimsum",
-    price: 24000,
-    unit: "Isi 4 pcs",
-    badges: ["SOLD OUT"],
-    description: "Dimsum ayam lembut dengan lelehan keju mozzarella mulur di bagian dalam, gurih bikin nagih.",
-    image: "assets/story-kitchen.jpg",
-  },
-
-  // === TAB: MANIS & GURIH ===
-  {
-    id: "risoles-mayo-smoked-beef",
-    name: "Risoles Mayo Smoked Beef",
-    category: "manis-gurih",
-    categoryLabel: "Manis & Gurih",
-    price: 18000,
-    unit: "Isi 4 pcs",
-    badges: ["BEST SELLER", "FAVORIT"],
-    description: "Kulit renyah keemasan dengan isian smoked beef, telur, dan saus mayo creamy homemade.",
-    image: "assets/menu-risoles.jpg",
-  },
-  {
-    id: "kebab-mini-spesial",
-    name: "Kebab Mini Spesial",
-    category: "manis-gurih",
-    categoryLabel: "Manis & Gurih",
-    price: 22000,
-    unit: "Isi 4 pcs • Edisi Terbatas",
-    badges: ["LIMITED"],
-    description: "Tortilla panggang keemasan isi daging sapi berbumbu gurih, selada segar, dan saus creamy — stok terbatas tiap PO!",
-    image: "assets/hero-banner.jpg",
-  },
-  {
-    id: "risoles-pedas-mozza",
-    name: "Risoles Pedas Mozzarella",
-    category: "manis-gurih",
-    categoryLabel: "Manis & Gurih",
-    price: 20000,
-    unit: "Isi 4 pcs",
-    badges: ["BARU"],
-    description: "Versi pedas gurih dengan lelehan keju mozzarella mulur dan mayo cabai racikan khas Dear Umai.",
-    image: "assets/menu-risoles.jpg",
-  },
-  {
-    id: "pisang-lumer-cokelat-keju",
-    name: "Pisang Lumer Cokelat Keju",
-    category: "manis-gurih",
-    categoryLabel: "Manis & Gurih",
-    price: 16000,
-    unit: "1 Cup Besar",
-    badges: ["SOLD OUT"],
-    description: "Keripik pisang renyah disiram saus cokelat lumer premium dan parutan keju cheddar melimpah.",
-    image: "assets/menu-pisang.jpg",
-  },
-  {
-    id: "soft-baked-choco-cookies",
-    name: "Soft-Baked Choco Cookies",
-    category: "manis-gurih",
-    categoryLabel: "Manis & Gurih",
-    price: 22000,
-    unit: "Isi 3 pcs",
-    badges: ["FAVORIT"],
-    description: "Cookies tebal lembut di dalam, renyah di tepi, penuh lelehan dark chocolate dan taburan sea salt.",
-    image: "assets/menu-cookies.jpg",
-  },
-
-  // === TAB: DESSERTS ===
-  {
-    id: "cheese-pannacota",
-    name: "Cheese Pannacota",
-    category: "desserts",
-    categoryLabel: "Desserts",
-    price: 9000,
-    unit: "Cup • 2 Pilihan Selai",
-    badges: ["BEST SELLER", "FAVORIT"],
-    description: "Pannacota keju super lembut lumer di mulut, disajikan dingin dengan pilihan selai buah segar.",
-    image: "assets/menu-matcha-berry.jpg",
-    optionLabel: "Pilih Selai Topping",
-    options: [
-      { id: "strawberry", label: "Selai Strawberry", price: 9000 },
-      { id: "blueberry", label: "Selai Blueberry", price: 9000 },
-    ],
-  },
-  {
-    id: "puding-cokelat-vla",
-    name: "Puding Cokelat Vla Vanilla",
-    category: "desserts",
-    categoryLabel: "Desserts",
-    price: 15000,
-    unit: "Cup 200 ml",
-    badges: ["FAVORIT"],
-    description: "Puding dark chocolate silky disajikan dingin bersama vla vanilla susu rumahan yang wangi.",
-    image: "assets/menu-cookies.jpg",
-  },
-  {
-    id: "puding-regal-caramel",
-    name: "Puding Regal Caramel",
-    category: "desserts",
-    categoryLabel: "Desserts",
-    price: 18000,
-    unit: "Cup 200 ml",
-    badges: ["LIMITED"],
-    description: "Tiga lapis puding butter, biskuit Marie Regal utuh, dan saus karamel lembut yang lumer di lidah.",
-    image: "assets/menu-pisang.jpg",
-  },
-
-  // === TAB: MINUMAN ===
-  {
-    id: "es-kopi-susu-gula-aren",
-    name: "Es Kopi Susu Gula Aren",
-    category: "minuman",
-    categoryLabel: "Minuman",
-    price: 18000,
-    unit: "Cup 300 ml",
-    badges: ["BEST SELLER"],
-    description: "Espresso pilihan berpadu susu segar creamy dan gula aren organik yang wangi dan pas manisnya.",
-    image: "assets/menu-kopi.jpg",
-  },
-  {
-    id: "iced-matcha-berry-milk",
-    name: "Matcha & Berry Milk",
-    category: "minuman",
-    categoryLabel: "Minuman",
-    price: 20000,
-    unit: "Cup 300 ml",
-    badges: ["BARU"],
-    description: "Pilih Matcha Latte Jepang autentik atau Korean Strawberry Milk dengan potongan stroberi asli!",
-    image: "assets/menu-matcha-berry.jpg",
-  },
-  {
-    id: "es-cokelat-creamy",
-    name: "Es Cokelat Creamy Dear Umai",
-    category: "minuman",
-    categoryLabel: "Minuman",
-    price: 17000,
-    unit: "Cup 300 ml",
-    badges: ["FAVORIT"],
-    description: "Racikan cokelat pekat dan susu segar dingin yang rich, lembut, dan menyegarkan di segala cuaca.",
-    image: "assets/menu-kopi.jpg",
-  },
-];
-
-window.DEAR_UMAI_TESTIMONIALS = [
-  {
-    quote: "Risoles mayonya juara banget! Kulitnya tetap garing walau dikirim, isiannya lumer dan nggak bikin enek. Anak-anak di rumah sampai rebutan setiap kali kami order.",
-    author: "NADIA P.",
-    role: "Pelanggan Tetap",
-    cardBg: "#ff7700",
-    shadowColor: "#fdcd00",
-    textColor: "#fff6eb",
-  },
-  {
-    quote: "Es Kopi Susu Gula Aren sama Soft-Baked Cookies-nya paket paling mantap buat nemenin kerja. Manisnya pas, rasanya berasa banget pakai bahan premium!",
-    author: "RIZKY M.",
-    role: "Repeat Order 5x",
-    cardBg: "#5ccac8",
-    shadowColor: "#c2e5e2",
-    textColor: "#fff6eb",
-  },
-  {
-    quote: "Pernah pesan Hampers Box Dear Umai buat ulang tahun sahabat, packaging-nya rapi banget, kuenya fresh hangat, dan admin WA-nya super ramah!",
-    author: "SITI R.",
-    role: "Order Hampers",
-    cardBg: "#6d3d32",
-    shadowColor: "#009ede",
-    textColor: "#fff6eb",
-  },
-  {
-    quote: "Pisang lumer cokelat kejunya bikin susah berhenti ngunyah! Harganya ramah di kantong tapi rasanya beneran kayak beli di kafe mahal.",
-    author: "DIMAS A.",
-    role: "Karyawan GTech",
-    cardBg: "#be008b",
-    shadowColor: "#f4c0d6",
-    textColor: "#fff6eb",
-  },
-];
+// Dikosongkan — selalu mengambil data langsung dari CMS (Supabase)
+window.DEAR_UMAI_MENU = [];
+window.DEAR_UMAI_TESTIMONIALS = [];
