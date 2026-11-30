@@ -200,6 +200,51 @@ textarea {
   gap: 16px;
 }
 
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrap .input {
+  padding-right: 44px;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #6d5c55;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.password-toggle-btn:hover {
+  color: var(--cocoa-dark);
+  background-color: rgba(109, 61, 50, 0.08);
+}
+
+.password-toggle-btn .icon-eye-off {
+  display: none;
+}
+
+.password-toggle-btn.is-visible .icon-eye {
+  display: none;
+}
+
+.password-toggle-btn.is-visible .icon-eye-off {
+  display: block;
+}
+
 .login-back {
   display: inline-block;
   margin-top: 22px;

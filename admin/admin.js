@@ -715,9 +715,38 @@
     }
   });
 
+  // Show / Hide Password toggle buttons on Admin Login
+  function resetPasswordVisibility() {
+    document.querySelectorAll("[data-toggle-password]").forEach((btn) => {
+      const targetId = btn.getAttribute("data-toggle-password");
+      const input = targetId ? document.getElementById(targetId) : null;
+      if (input) input.type = "password";
+      btn.classList.remove("is-visible");
+      btn.setAttribute("aria-pressed", "false");
+      btn.setAttribute("aria-label", "Tampilkan password");
+      btn.setAttribute("title", "Tampilkan password");
+    });
+  }
+
+  document.querySelectorAll("[data-toggle-password]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.getAttribute("data-toggle-password");
+      const input = targetId ? document.getElementById(targetId) : null;
+      if (!input) return;
+      const isShowing = input.type === "text";
+      input.type = isShowing ? "password" : "text";
+      btn.classList.toggle("is-visible", !isShowing);
+      btn.setAttribute("aria-pressed", String(!isShowing));
+      const label = isShowing ? "Tampilkan password" : "Sembunyikan password";
+      btn.setAttribute("aria-label", label);
+      btn.setAttribute("title", label);
+    });
+  });
+
   logoutBtn.addEventListener("click", () => {
     sessionStorage.removeItem(AUTH_KEY);
     sessionStorage.removeItem(AUTH_USER_KEY);
+    resetPasswordVisibility();
     closeAllModals();
     renderAuthState();
   });

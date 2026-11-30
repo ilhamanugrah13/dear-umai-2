@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin CMS — Dear Umai</title>
-  <link rel="stylesheet" href="admin.css" />
+  <link rel="stylesheet" href="admin.css?v=20261130" />
 </head>
 <body>
   <!-- =========================================================
@@ -23,11 +23,37 @@
         </div>
         <div class="field">
           <label for="loginPassword">Password</label>
-          <input type="password" id="loginPassword" class="input" placeholder="Masukkan Password" required />
+          <div class="password-input-wrap">
+            <input type="password" id="loginPassword" class="input" placeholder="Masukkan Password" required />
+            <button type="button" class="password-toggle-btn" data-toggle-password="loginPassword" aria-label="Tampilkan password" aria-pressed="false" title="Tampilkan password">
+              <svg class="icon-eye" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <svg class="icon-eye-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            </button>
+          </div>
         </div>
         <div class="field is-hidden" id="loginConfirmWrap">
           <label for="loginPasswordConfirm">Konfirmasi Password</label>
-          <input type="password" id="loginPasswordConfirm" class="input" placeholder="Ulangi Password" />
+          <div class="password-input-wrap">
+            <input type="password" id="loginPasswordConfirm" class="input" placeholder="Ulangi Password" />
+            <button type="button" class="password-toggle-btn" data-toggle-password="loginPasswordConfirm" aria-label="Tampilkan konfirmasi password" aria-pressed="false" title="Tampilkan password">
+              <svg class="icon-eye" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <svg class="icon-eye-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            </button>
+          </div>
         </div>
         <p class="form-error" id="loginError" role="alert"></p>
         <button type="submit" class="btn btn--primary btn--full" id="loginSubmitBtn">MASUK KE CMS →</button>
@@ -728,8 +754,8 @@
   <!-- Toast -->
   <div class="toast" id="adminToast" role="status" aria-live="polite"></div>
 
-  <script src="../menu-data.js?v=20261129"></script>
-  <script src="../supabase-client.js?v=20261129"></script>
-  <script src="admin.js?v=20261129"></script>
+  <script src="../menu-data.js?v=20261130"></script>
+  <script src="../supabase-client.js?v=20261130"></script>
+  <script src="admin.js?v=20261130"></script>
 </body>
 </html>
